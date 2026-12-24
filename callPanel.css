@@ -1,0 +1,5 @@
+/* Discord fixes the height of this panel, which would cut the timer off */
+[class*="panels"] [class*="inner"],
+[class*="rtcConnectionStatus"] {
+    height: fit-content !important;
+}

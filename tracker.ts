@@ -8,6 +8,8 @@ import * as DataStore from "@api/DataStore";
 import { Logger } from "@utils/Logger";
 import { ChannelStore, GuildStore, SelectedChannelStore } from "@webpack/common";
 
+import { dayKey } from "./time";
+
 const STORE_KEY = "VoiceTime_stats";
 const SAVE_INTERVAL = 15_000;
 // If this long passes between two updates, the PC was asleep, so the gap isn't counted
@@ -31,10 +33,13 @@ export interface VoiceStats {
     channels: Record<string, Place & { serverId: string; }>;
     /** Keyed by local date, e.g. 2026-12-24 */
     days: Record<string, number>;
+    /** Indexed by local hour, 0 to 23 */
+    hours: number[];
 }
 
 interface Session {
     channelId: string;
+    startedAt: number;
     ms: number;
     countedUntil: number;
 }
@@ -57,13 +62,9 @@ function emptyStats(): VoiceStats {
         longestSession: 0,
         servers: {},
         channels: {},
-        days: {}
+        days: {},
+        hours: Array(24).fill(0)
     };
-}
-
-export function dayKey(date: Date) {
-    const pad = (n: number) => String(n).padStart(2, "0");
-    return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}`;
 }
 
 function save() {
@@ -81,8 +82,10 @@ function countSession(stats: VoiceStats, session: Session) {
     session.ms += elapsed;
     stats.longestSession = Math.max(stats.longestSession, session.ms);
 
-    const day = dayKey(new Date(now));
+    const date = new Date(now);
+    const day = dayKey(date);
     stats.days[day] = (stats.days[day] ?? 0) + elapsed;
+    stats.hours[date.getHours()] += elapsed;
 
     const channel = ChannelStore.getChannel(session.channelId);
     if (!channel) return;
@@ -114,7 +117,8 @@ export function sync() {
     } else if (session) {
         session.channelId = channelId;
     } else {
-        session = { channelId, ms: 0, countedUntil: Date.now() };
+        const now = Date.now();
+        session = { channelId, startedAt: now, ms: 0, countedUntil: now };
         stats.sessions++;
     }
     save();
@@ -155,13 +159,16 @@ export function stopTracking() {
     session = null;
 }
 
-export function resetStats() {
+/** Swaps in other stats. A call that's still going counts towards them from now on */
+export function replaceStats(newStats: VoiceStats) {
     if (!stats) return;
-    stats = emptyStats();
+    stats = newStats;
     if (session) {
         session.ms = 0;
         session.countedUntil = Date.now();
-        stats.sessions = 1;
+        stats.sessions++;
     }
     save();
 }
+
+export const resetStats = () => replaceStats(emptyStats());

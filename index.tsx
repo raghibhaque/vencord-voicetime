@@ -6,12 +6,16 @@
 
 import "./styles.css";
 
+import { isPluginEnabled } from "@api/PluginManager";
 import ErrorBoundary from "@components/ErrorBoundary";
 import definePlugin, { type IconProps } from "@utils/types";
 import { findComponentByCodeLazy } from "@webpack";
 import { Dialog, Popout, useRef, useState } from "@webpack/common";
 
-import { cl, StatsPanel } from "./StatsPanel";
+import callPanelStyle from "./callPanel.css?managed";
+import { CallTimer } from "./CallTimer";
+import { cl } from "./components";
+import { StatsPanel } from "./StatsPanel";
 import { startTracking, stopTracking } from "./tracker";
 
 const HeaderBarIcon = findComponentByCodeLazy(".HEADER_BAR_BADGE_BOTTOM,", 'position:"bottom"');
@@ -43,7 +47,7 @@ function VoiceTimeButton() {
             targetElementRef={buttonRef}
             renderPopout={() => (
                 <Dialog className={cl("popout")} aria-label="Voice time">
-                    <StatsPanel onReset={close} />
+                    <StatsPanel onClose={close} />
                 </Dialog>
             )}
         >
@@ -67,6 +71,7 @@ export default definePlugin({
     // Swap 0n for your Discord user ID (keep the n) to show your avatar on the plugin's page
     authors: [{ name: "rgbscene", id: 0n }],
     settingsAboutComponent: () => <StatsPanel />,
+    managedStyle: callPanelStyle,
 
     patches: [
         {
@@ -76,6 +81,15 @@ export default definePlugin({
                 match: /trailing:.{0,120}?\.(?:Fragment|TrailingWrapper),\{children:\[/,
                 replace: "$&$self.renderButton(),"
             }
+        },
+        {
+            find: '"voice_panel"',
+            // Vencord's CallTimer puts its own timer in the same spot
+            predicate: () => !isPluginEnabled("CallTimer"),
+            replacement: {
+                match: /("RTCConnectionMenu".{0,300}?lineClamp:1,children:)(\i)(?=,|}\))/,
+                replace: "$1[$2,$self.renderCallTimer()]"
+            }
         }
     ],
 
@@ -84,6 +98,8 @@ export default definePlugin({
             <VoiceTimeButton />
         </ErrorBoundary>
     ),
+
+    renderCallTimer: () => <CallTimer />,
 
     start: () => void startTracking(),
     stop: stopTracking

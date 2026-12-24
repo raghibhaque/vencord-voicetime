@@ -4,10 +4,20 @@ A [Vencord](https://vencord.dev) plugin that tracks how much time you spend in D
 
 ## What it shows
 
-- Total time in voice since you turned it on
-- A live timer for the call you're in
+**Overview**
+
+- Total time in voice since you turned it on, and a live timer for the call you're in
 - Today, last 7 days, daily average and longest session
 - Your top 5 servers and top 3 channels
+
+**Activity**
+
+- A bar for each of the last 7 days, compared with the week before
+- A calendar of the last 17 weeks, like GitHub's contribution graph
+- Your current and longest streak of days in voice
+- The time of day you're usually in voice
+
+It also adds a timer to Discord's Voice Connected panel, showing how long ago you joined. If you use Vencord's own CallTimer plugin, that one is shown instead.
 
 The same stats are on the plugin's page in Vencord settings.
 
@@ -30,9 +40,13 @@ Reload Discord with Ctrl+R, turn on **VoiceTime** in Settings > Vencord > Plugin
 - Stats save every 15 seconds. Time while your PC is asleep isn't counted.
 - Everything stays on your PC. Nothing gets sent anywhere.
 
+## Backups
+
+Vencord's own backup doesn't include these stats, so reinstalling Discord can wipe them. **Back up** saves them to a file, and **Restore** replaces your current stats with the ones in a file.
+
 ## Good to know
 
-- The button hooks into Discord's title bar, so a Discord update can break it. Your time still gets tracked if that happens.
+- The clock and the call timer hook into Discord's own interface, so a Discord update can break them. Your time still gets tracked if that happens.
 - Client mods are against Discord's Terms of Service, so use it at your own risk.
 
 ## Licence
