@@ -1,0 +1,109 @@
+.vc-voiceTime-btn,
+.vc-voiceTime-icon {
+    -webkit-app-region: no-drag;
+}
+
+.vc-voiceTime-icon {
+    color: var(--interactive-icon-default);
+}
+
+.vc-voiceTime-btn:hover .vc-voiceTime-icon {
+    color: var(--interactive-icon-hover);
+}
+
+.vc-voiceTime-popout {
+    box-sizing: border-box;
+    width: 320px;
+    max-height: 80vh;
+    overflow-y: auto;
+    padding: 16px;
+    border: 1px solid var(--border-subtle);
+    border-radius: var(--radius-sm, 8px);
+    background: var(--background-surface-high, var(--background-base-lower));
+    box-shadow: var(--elevation-high);
+}
+
+.vc-voiceTime-panel {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    color: var(--text-default);
+    font-size: 14px;
+    line-height: 1.3;
+}
+
+.vc-voiceTime-label,
+.vc-voiceTime-muted {
+    color: var(--text-muted);
+    font-size: 12px;
+}
+
+.vc-voiceTime-total {
+    margin: 2px 0;
+    color: var(--text-strong);
+    font-size: 20px;
+    font-weight: 700;
+}
+
+.vc-voiceTime-live {
+    margin-top: 4px;
+    color: var(--status-positive);
+    font-size: 12px;
+    font-weight: 600;
+}
+
+.vc-voiceTime-tiles {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+}
+
+.vc-voiceTime-tile {
+    padding: 8px 10px;
+    border-radius: var(--radius-sm, 8px);
+    background: var(--background-mod-subtle);
+}
+
+.vc-voiceTime-value {
+    margin-top: 2px;
+    color: var(--text-strong);
+    font-weight: 600;
+}
+
+.vc-voiceTime-row {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-top: 8px;
+}
+
+.vc-voiceTime-server-icon {
+    display: grid;
+    place-items: center;
+    flex: none;
+    width: 24px;
+    height: 24px;
+    border-radius: 8px;
+    background: var(--background-mod-strong);
+    color: var(--text-default);
+    font-size: 12px;
+    font-weight: 600;
+}
+
+.vc-voiceTime-name {
+    flex: 1;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.vc-voiceTime-time {
+    flex: none;
+    color: var(--text-strong);
+    font-weight: 600;
+}
+
+.vc-voiceTime-reset {
+    align-self: flex-start;
+}
