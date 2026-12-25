@@ -2,6 +2,13 @@
 
 A [Vencord](https://vencord.dev) plugin that tracks how much time you spend in Discord voice chat. Click the clock in the title bar to see your stats.
 
+<p>
+  <img src="images/overview.png" width="320" valign="top" alt="Overview tab with total time in voice, daily stats, top servers and top channels">
+  <img src="images/activity.png" width="320" valign="top" alt="Activity tab with a 7-day chart, a 17-week calendar, streaks and time of day">
+</p>
+
+*Sample stats*
+
 ## What it shows
 
 **Overview**
