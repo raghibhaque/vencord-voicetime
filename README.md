@@ -2,12 +2,21 @@
 
 A [Vencord](https://vencord.dev) plugin that tracks how much time you spend in Discord voice chat. Click the clock in the title bar to see your stats.
 
+<p>
+  <img src="images/overview.png" width="270" valign="top" alt="Overview tab with total time in voice, goals, top servers and top channels">
+  <img src="images/activity.png" width="270" valign="top" alt="Activity tab with a 7-day chart, a 17-week calendar and streaks">
+  <img src="images/habits.png" width="270" valign="top" alt="Habits tab with time of day, how you spent your time and what you play">
+</p>
+
+*Sample stats*
+
 ## What it shows
 
 **Overview**
 
 - Total time in voice since you turned it on, and a live timer for the call you're in
 - Today, last 7 days, daily average and longest session
+- Your daily limit and weekly target, if you've set them
 - Your top 5 servers and top 3 channels
 
 **Activity**
@@ -15,7 +24,14 @@ A [Vencord](https://vencord.dev) plugin that tracks how much time you spend in D
 - A bar for each of the last 7 days, compared with the week before
 - A calendar of the last 17 weeks, like GitHub's contribution graph
 - Your current and longest streak of days in voice
+
+**Habits**
+
 - The time of day you're usually in voice
+- How much of it you spent muted, deafened, streaming, on camera or alone in the channel
+- The games you play during calls
+
+Press **Goals** to set a daily limit or a weekly target in hours. You'll get a notification when you reach them.
 
 It also adds a timer to Discord's Voice Connected panel, showing how long ago you joined. If you use Vencord's own CallTimer plugin, that one is shown instead.
 
@@ -37,8 +53,9 @@ Reload Discord with Ctrl+R, turn on **VoiceTime** in Settings > Vencord > Plugin
 - Only calls you join from this Discord client count, so calls on your phone don't.
 - Time spent muted, deafened or in an AFK channel counts.
 - DMs and group calls are grouped together as "Direct calls".
+- Games come from your own Discord status, so hidden games don't show up.
 - Stats save every 15 seconds. Time while your PC is asleep isn't counted.
-- It only ever tracks you, never the other people in a call. If you use more than one Discord account on the same PC, they share one total.
+- It only ever tracks you, never the other people in a call. To tell when you're alone, it checks whether anyone other than bots is in the channel, but doesn't save who. If you use more than one Discord account on the same PC, they share one total.
 - Everything stays on your PC unless you turn on the web page.
 
 ## Web page
@@ -51,7 +68,7 @@ You can check your stats from your phone or any browser. It's off until you set 
 
 Your stats go into a secret gist on your own GitHub account, and [the page](https://raghibhaque.github.io/vencord-voicetime/) reads them from there. They update when you leave a call and every 10 minutes during one, as long as Discord is open.
 
-Secret gists aren't private, so anyone with your link can see your stats, and GitHub keeps every past version, which shows when you were in calls. Server and channel names are left out unless you switch them on. **Turn off** deletes the gist.
+Secret gists aren't private, so anyone with your link can see your stats, and GitHub keeps every past version, which shows when you were in calls. Server, channel and game names are left out unless you switch them on. **Turn off** deletes the gist.
 
 ## Backups
 

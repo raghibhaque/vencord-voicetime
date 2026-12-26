@@ -6,8 +6,10 @@
 
 import * as DataStore from "@api/DataStore";
 import { Logger } from "@utils/Logger";
-import { ChannelStore, GuildStore, SelectedChannelStore } from "@webpack/common";
+import { ActivityType } from "@vencord/discord-types/enums";
+import { ChannelStore, GuildStore, SelectedChannelStore, SelfPresenceStore, UserStore, VoiceStateStore } from "@webpack/common";
 
+import { checkGoals } from "./goals";
 import { dayKey } from "./time";
 
 const STORE_KEY = "VoiceTime_stats";
@@ -20,6 +22,17 @@ export const DIRECT_CALLS = "@me";
 export interface Place {
     name: string;
     ms: number;
+}
+
+export const CALL_STATES = ["muted", "deafened", "streaming", "camera", "alone"] as const;
+export type CallState = typeof CALL_STATES[number];
+
+/** Added after the first version, so this has its own start date and total */
+export interface Details {
+    since: number;
+    total: number;
+    /** These can overlap, except that deafened time isn't also counted as muted */
+    states: Record<CallState, number>;
 }
 
 export interface VoiceStats {
@@ -35,10 +48,15 @@ export interface VoiceStats {
     days: Record<string, number>;
     /** Indexed by local hour, 0 to 23 */
     hours: number[];
+    /** Keyed by the name of the game you were playing during a call */
+    games: Record<string, number>;
+    details: Details;
 }
 
 interface Session {
     channelId: string;
+    states: CallState[];
+    game: string | undefined;
     startedAt: number;
     ms: number;
     countedUntil: number;
@@ -54,6 +72,12 @@ let saveTimer: NodeJS.Timeout | undefined;
 export const getStats = () => stats;
 export const getSession = () => session;
 
+export const emptyDetails = (): Details => ({
+    since: Date.now(),
+    total: 0,
+    states: { muted: 0, deafened: 0, streaming: 0, camera: 0, alone: 0 }
+});
+
 function emptyStats(): VoiceStats {
     return {
         trackingSince: Date.now(),
@@ -63,7 +87,9 @@ function emptyStats(): VoiceStats {
         servers: {},
         channels: {},
         days: {},
-        hours: Array(24).fill(0)
+        hours: Array(24).fill(0),
+        games: {},
+        details: emptyDetails()
     };
 }
 
@@ -71,6 +97,30 @@ function save() {
     if (!stats) return;
     DataStore.set(STORE_KEY, stats).catch(e => logger.error("Failed to save stats", e));
 }
+
+function getCallStates(channelId: string): CallState[] {
+    const me = VoiceStateStore.getVoiceStateForChannel(channelId);
+    if (!me) return [];
+
+    const myId = UserStore.getCurrentUser().id;
+    const isAlone = !Object.keys(VoiceStateStore.getVoiceStatesForChannel(channelId))
+        .some(id => id !== myId && !UserStore.getUser(id)?.bot);
+
+    const states: Record<CallState, boolean> = {
+        muted: me.isVoiceMuted() && !me.isVoiceDeafened(),
+        deafened: me.isVoiceDeafened(),
+        streaming: !!me.selfStream,
+        camera: me.selfVideo,
+        alone: isAlone
+    };
+    return CALL_STATES.filter(state => states[state]);
+}
+
+/** What you're doing in a call right now */
+const getSnapshot = (channelId: string) => ({
+    states: getCallStates(channelId),
+    game: SelfPresenceStore.getActivities().find(activity => activity.type === ActivityType.PLAYING)?.name
+});
 
 function countSession(stats: VoiceStats, session: Session) {
     const now = Date.now();
@@ -86,6 +136,12 @@ function countSession(stats: VoiceStats, session: Session) {
     const day = dayKey(date);
     stats.days[day] = (stats.days[day] ?? 0) + elapsed;
     stats.hours[date.getHours()] += elapsed;
+
+    stats.details.total += elapsed;
+    for (const state of session.states) stats.details.states[state] += elapsed;
+    if (session.game) stats.games[session.game] = (stats.games[session.game] ?? 0) + elapsed;
+
+    checkGoals(stats, elapsed);
 
     const channel = ChannelStore.getChannel(session.channelId);
     if (!channel) return;
@@ -104,24 +160,33 @@ function countSession(stats: VoiceStats, session: Session) {
     voiceChannel.name = channel.name;
 }
 
-/** Counts the time since the last call and picks up joining, leaving or switching channels */
+/** Counts the time since the last call and picks up anything that changed */
 export function sync() {
     if (!stats) return;
     if (session) countSession(stats, session);
 
     const channelId = SelectedChannelStore.getVoiceChannelId() ?? undefined;
-    if (channelId === session?.channelId) return;
-
-    if (!channelId) {
-        session = null;
-    } else if (session) {
-        session.channelId = channelId;
-    } else {
-        const now = Date.now();
-        session = { channelId, startedAt: now, ms: 0, countedUntil: now };
-        stats.sessions++;
+    if (channelId !== session?.channelId) {
+        if (!channelId) {
+            session = null;
+        } else if (session) {
+            session.channelId = channelId;
+        } else {
+            const now = Date.now();
+            session = { channelId, states: [], game: undefined, startedAt: now, ms: 0, countedUntil: now };
+            stats.sessions++;
+        }
+        save();
     }
-    save();
+
+    if (session) Object.assign(session, getSnapshot(session.channelId));
+}
+
+/** These stores also change for other people and other games, so only sync if something of yours did */
+function onDetailsChange() {
+    if (!session) return;
+    const { states, game } = getSnapshot(session.channelId);
+    if (game !== session.game || states.join() !== session.states.join()) sync();
 }
 
 export async function startTracking() {
@@ -141,6 +206,8 @@ export async function startTracking() {
     save();
 
     SelectedChannelStore.addChangeListener(sync);
+    VoiceStateStore.addChangeListener(onDetailsChange);
+    SelfPresenceStore.addChangeListener(onDetailsChange);
     saveTimer = setInterval(() => {
         sync();
         if (session) save();
@@ -152,6 +219,8 @@ export function stopTracking() {
     running = false;
     clearInterval(saveTimer);
     SelectedChannelStore.removeChangeListener(sync);
+    VoiceStateStore.removeChangeListener(onDetailsChange);
+    SelfPresenceStore.removeChangeListener(onDetailsChange);
 
     if (stats && session) countSession(stats, session);
     save();

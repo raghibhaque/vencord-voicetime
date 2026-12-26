@@ -15,6 +15,7 @@ import { Dialog, Popout, useRef, useState } from "@webpack/common";
 import callPanelStyle from "./callPanel.css?managed";
 import { CallTimer } from "./CallTimer";
 import { cl } from "./components";
+import { settings } from "./goals";
 import { StatsPanel } from "./StatsPanel";
 import { startTracking, stopTracking } from "./tracker";
 import { startWebPage, stopWebPage } from "./webPage";
@@ -71,6 +72,7 @@ export default definePlugin({
     description: "Tracks how long you spend in voice chat, with a button in the title bar to see your stats",
     // Swap 0n for your Discord user ID (keep the n) to show your avatar on the plugin's page
     authors: [{ name: "rgbscene", id: 0n }],
+    settings,
     settingsAboutComponent: () => <StatsPanel />,
     managedStyle: callPanelStyle,
 

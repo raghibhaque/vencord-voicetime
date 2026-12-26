@@ -4,45 +4,18 @@
  * SPDX-License-Identifier: GPL-3.0-or-later
  */
 
-import { useState } from "@webpack/common";
-import type { ReactNode } from "react";
-
+import { Bar, Chart } from "./charts";
 import { cl, Tile } from "./components";
-import { type Day, getDays, getPeakHours, getStreaks, getWeekChange, sum } from "./summary";
-import { formatDate, formatHour, formatTime } from "./time";
+import { type Day, getDays, getDaysIntoWeek, getStreaks, getWeekChange, sum } from "./summary";
+import { formatDate, formatTime } from "./time";
 import type { VoiceStats } from "./tracker";
 
 const CALENDAR_WEEKS = 17;
 const HOUR = 3_600_000;
 
-type SetHovered = (text: string | null) => void;
-
-/** A chart with a title, where the right of the title shows whatever is hovered */
-function Chart({ title, children }: { title: string; children: (setHovered: SetHovered) => ReactNode; }) {
-    const [hovered, setHovered] = useState<string | null>(null);
-
-    return (
-        <div onMouseLeave={() => setHovered(null)}>
-            <div className={cl("chart-header")}>
-                <span className={cl("label")}>{title}</span>
-                <span className={cl("hovered")}>{hovered}</span>
-            </div>
-            {children(setHovered)}
-        </div>
-    );
-}
-
 function describeDay({ date, ms, tracked }: Day) {
     const day = formatDate(date, { weekday: "short", day: "numeric", month: "short" });
     return `${day}: ${tracked || ms > 0 ? formatTime(ms) : "not tracked yet"}`;
-}
-
-function Bar({ ms, max, className, onHover }: { ms: number; max: number; className?: string; onHover(): void; }) {
-    return (
-        <div className={cl("bar-slot")} onMouseEnter={onHover}>
-            {ms > 0 && <div className={cl("bar", className)} style={{ height: `max(3px, ${ms / max * 100}%)` }} />}
-        </div>
-    );
 }
 
 function WeekChart({ stats }: { stats: VoiceStats; }) {
@@ -90,9 +63,8 @@ function getLevel(ms: number) {
 }
 
 function Calendar({ stats }: { stats: VoiceStats; }) {
-    // Weeks start on Monday, and the last column is this week so far
-    const daysIntoWeek = (new Date().getDay() + 6) % 7;
-    const days = getDays(stats, (CALENDAR_WEEKS - 1) * 7 + daysIntoWeek);
+    // The last column is this week so far
+    const days = getDays(stats, (CALENDAR_WEEKS - 1) * 7 + getDaysIntoWeek());
     const weeks = Array.from({ length: CALENDAR_WEEKS }, (_, i) => days.slice(i * 7, i * 7 + 7));
     const activeDays = days.filter(d => d.ms > 0).length;
 
@@ -140,45 +112,6 @@ function Calendar({ stats }: { stats: VoiceStats; }) {
     );
 }
 
-function HoursChart({ hours }: { hours: number[]; }) {
-    const max = Math.max(...hours);
-    const peak = getPeakHours(hours);
-    const isPeak = (hour: number) => peak !== null && (hour - peak.start + 24) % 24 < peak.length;
-
-    let summary = "Join a voice channel to start filling this in";
-    if (peak) {
-        summary = peak.length >= 12
-            ? "Spread across the day"
-            : `Mostly ${formatHour(peak.start)} to ${formatHour((peak.start + peak.length) % 24)}`;
-    }
-
-    const describeHour = (hour: number) => `${formatHour(hour)} to ${formatHour((hour + 1) % 24)}: ${formatTime(hours[hour])}`;
-
-    return (
-        <Chart title="Time of day">
-            {setHovered => (
-                <>
-                    <div className={cl("value")}>{summary}</div>
-                    <div className={cl("bars", "hours")} role="img" aria-label={summary}>
-                        {hours.map((ms, hour) => (
-                            <Bar
-                                key={hour}
-                                ms={ms}
-                                max={max}
-                                className={isPeak(hour) ? undefined : "off-peak"}
-                                onHover={() => setHovered(describeHour(hour))}
-                            />
-                        ))}
-                    </div>
-                    <div className={cl("hours-axis")} aria-hidden>
-                        {[0, 6, 12, 18].map(hour => <span key={hour}>{formatHour(hour)}</span>)}
-                    </div>
-                </>
-            )}
-        </Chart>
-    );
-}
-
 const formatDays = (days: number) => `${days} ${days === 1 ? "day" : "days"}`;
 
 export function Activity({ stats }: { stats: VoiceStats; }) {
@@ -192,7 +125,6 @@ export function Activity({ stats }: { stats: VoiceStats; }) {
                 <Tile label="Current streak" value={formatDays(current)} />
                 <Tile label="Longest streak" value={formatDays(longest)} />
             </div>
-            <HoursChart hours={stats.hours} />
         </>
     );
 }

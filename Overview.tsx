@@ -6,7 +6,8 @@
 
 import { GuildStore, IconUtils } from "@webpack/common";
 
-import { cl, Tile } from "./components";
+import { cl, Meter, Tile } from "./components";
+import { getGoals } from "./goals";
 import { getDailyAverage, getDays, getTop, sum } from "./summary";
 import { formatTime } from "./time";
 import { DIRECT_CALLS, type VoiceStats } from "./tracker";
@@ -24,6 +25,7 @@ export function Overview({ stats }: { stats: VoiceStats; }) {
     const week = getDays(stats, 6).map(d => d.ms);
     const servers = getTop(stats.servers, 5);
     const channels = getTop(stats.channels, 3);
+    const goals = getGoals(stats);
 
     return (
         <>
@@ -33,6 +35,15 @@ export function Overview({ stats }: { stats: VoiceStats; }) {
                 <Tile label="Daily average" value={getDailyAverage(stats)} />
                 <Tile label="Longest session" value={stats.longestSession} />
             </div>
+
+            {goals.length > 0 && (
+                <div>
+                    <div className={cl("label")}>Goals</div>
+                    {goals.map(({ label, ms, goal }) => (
+                        <Meter key={label} label={label} text={`${formatTime(ms)} of ${formatTime(goal)}`} share={ms / goal} />
+                    ))}
+                </div>
+            )}
 
             {servers.length > 0 && (
                 <div>

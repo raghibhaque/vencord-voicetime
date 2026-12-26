@@ -34,6 +34,11 @@ export function getTop<T extends Place>(places: Record<string, T>, count: number
         .slice(0, count);
 }
 
+export const getTopGames = (games: Record<string, number>) => Object.entries(games)
+    .map(([name, ms]) => ({ name, ms }))
+    .sort((a, b) => b.ms - a.ms)
+    .slice(0, 5);
+
 export function getDailyAverage(stats: VoiceStats) {
     return stats.total / (Math.max(0, daysBetween(new Date(stats.trackingSince), new Date())) + 1);
 }
@@ -44,6 +49,9 @@ export function getWeekChange(stats: VoiceStats) {
     if (!previous[0].tracked) return null;
     return sum(getDays(stats, 6).map(d => d.ms)) - sum(previous.map(d => d.ms));
 }
+
+/** Weeks start on Monday, like in the calendar */
+export const getDaysIntoWeek = () => (new Date().getDay() + 6) % 7;
 
 export function getStreaks({ days }: VoiceStats) {
     const active = Object.keys(days).filter(day => days[day] > 0).sort();

@@ -156,6 +156,31 @@ a {
     font-weight: 600;
 }
 
+.meter,
+.note {
+    margin-top: 10px;
+}
+
+.meter-text {
+    display: flex;
+    justify-content: space-between;
+    gap: 8px;
+}
+
+.meter-track {
+    height: 6px;
+    margin-top: 4px;
+    overflow: hidden;
+    border-radius: 3px;
+    background: var(--empty);
+}
+
+.meter-fill {
+    height: 100%;
+    border-radius: 3px;
+    background: var(--accent);
+}
+
 .chart-header {
     display: flex;
     justify-content: space-between;
@@ -338,5 +363,15 @@ footer {
 
     .panel.unselected {
         display: flex;
+    }
+}
+
+@media (min-width: 1240px) {
+    #app {
+        max-width: 1200px;
+    }
+
+    .panels {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
     }
 }

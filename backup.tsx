@@ -10,7 +10,9 @@ import { chooseFile, saveFile } from "@utils/web";
 import { openModal, showToast } from "@webpack/common";
 
 import { dayKey, formatDate, formatTime } from "./time";
-import { getStats, type Place, replaceStats, sync, type VoiceStats } from "./tracker";
+import {
+    CALL_STATES, type CallState, type Details, emptyDetails, getStats, type Place, replaceStats, sync, type VoiceStats
+} from "./tracker";
 import { requestUpload } from "./webPage";
 
 const PLUGIN = "VoiceTime";
@@ -44,6 +46,16 @@ function parsePlace(value: unknown): Place {
     return { name: parseString(name), ms: parseNumber(ms) };
 }
 
+function parseDetails(value: unknown): Details {
+    const { since, total, states } = parseObject(value);
+    const parsedStates = parseObject(states);
+    return {
+        since: parseNumber(since),
+        total: parseNumber(total),
+        states: Object.fromEntries(CALL_STATES.map(state => [state, parseNumber(parsedStates[state])])) as Record<CallState, number>
+    };
+}
+
 export function parseBackup(text: string): VoiceStats {
     let backup: unknown;
     try {
@@ -54,7 +66,7 @@ export function parseBackup(text: string): VoiceStats {
 
     const { plugin, stats } = parseObject(backup);
     check(plugin === PLUGIN);
-    const { trackingSince, total, sessions, longestSession, servers, channels, days, hours } = parseObject(stats);
+    const { trackingSince, total, sessions, longestSession, servers, channels, days, hours, games, details } = parseObject(stats);
     check(Array.isArray(hours) && hours.length === 24);
 
     return {
@@ -71,7 +83,10 @@ export function parseBackup(text: string): VoiceStats {
             check(/^\d{4}-\d{2}-\d{2}$/.test(day));
             return parseNumber(ms);
         }),
-        hours: hours.map(parseNumber)
+        hours: hours.map(parseNumber),
+        // Older backups don't have these
+        games: games === undefined ? {} : parseRecord(games, parseNumber),
+        details: details === undefined ? emptyDetails() : parseDetails(details)
     };
 }
 

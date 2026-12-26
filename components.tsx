@@ -18,3 +18,18 @@ export function Tile({ label, value }: { label: string; value: string | number; 
         </div>
     );
 }
+
+/** A labelled bar, where share goes from 0 to 1 */
+export function Meter({ label, text, share }: { label: string; text: string; share: number; }) {
+    return (
+        <div className={cl("meter")}>
+            <div className={cl("meter-text")}>
+                <span>{label}</span>
+                <span className={cl("time")}>{text}</span>
+            </div>
+            <div className={cl("meter-track")}>
+                <div className={cl("meter-fill")} style={{ width: `${Math.min(1, share) * 100}%` }} />
+            </div>
+        </div>
+    );
+}

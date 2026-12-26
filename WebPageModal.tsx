@@ -92,7 +92,7 @@ const WebPageModal = ErrorBoundary.wrap((props: RenderModalProps) => {
                 }] : [])
             ]}
         >
-            <div className={cl("web-page")}>
+            <div className={cl("modal")}>
                 {page && (
                     <>
                         <div className={cl("step")}>
@@ -106,7 +106,7 @@ const WebPageModal = ErrorBoundary.wrap((props: RenderModalProps) => {
                             )}
                         </div>
                         <FormSwitch
-                            title="Show server and channel names"
+                            title="Show server, channel and game names"
                             description="Turning this off makes a new link, so the old one stops showing them."
                             value={page.showNames}
                             disabled={busy}

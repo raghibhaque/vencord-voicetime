@@ -92,6 +92,8 @@ export function getPeakHours(hours) {
     return { start: 0, length: 24 };
 }
 
+export const CALL_STATES = ["muted", "deafened", "streaming", "camera", "alone"];
+
 /** Checks everything that comes from a link, since anyone can make one */
 export function parseStats(text) {
     const check = condition => {
@@ -113,6 +115,9 @@ export function parseStats(text) {
     const stats = JSON.parse(text);
     check(stats?.version === 1 && stats.days && typeof stats.days === "object");
 
+    // Older versions of the plugin don't send details or games
+    const { details, games = [] } = stats;
+
     return {
         updatedAt: number(stats.updatedAt),
         trackingSince: number(stats.trackingSince),
@@ -125,6 +130,12 @@ export function parseStats(text) {
         })),
         hours: (check(stats.hours?.length === 24), list(stats.hours, 24, number)),
         servers: list(stats.servers, 5, ({ name, ms }) => ({ name: string(name), ms: number(ms) })),
-        channels: list(stats.channels, 3, ({ name, ms, server }) => ({ name: string(name), ms: number(ms), server: string(server) }))
+        channels: list(stats.channels, 3, ({ name, ms, server }) => ({ name: string(name), ms: number(ms), server: string(server) })),
+        games: list(games, 5, ({ name, ms }) => ({ name: string(name), ms: number(ms) })),
+        details: details && {
+            since: number(details.since),
+            total: number(details.total),
+            states: Object.fromEntries(CALL_STATES.map(state => [state, number(details.states[state])]))
+        }
     };
 }

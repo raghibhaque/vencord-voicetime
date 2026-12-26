@@ -8,7 +8,7 @@ import * as DataStore from "@api/DataStore";
 import { Logger } from "@utils/Logger";
 import { SelectedChannelStore } from "@webpack/common";
 
-import { getTop } from "./summary";
+import { getTop, getTopGames } from "./summary";
 import { getSession, getStats, sync } from "./tracker";
 
 // Kept out of the plugin settings, because those can be exported or synced to the cloud and this has a token in it
@@ -79,13 +79,13 @@ async function callGitHub(token: string, method: string, path = "", body?: objec
     throw new UploadError(messages[res.status] ?? `GitHub returned an error (${res.status}). Try again later.`, res.status);
 }
 
-/** What the web page gets. Server and channel names are only in here if they're switched on */
+/** What the web page gets. Server, channel and game names are only in here if they're switched on */
 export function getUpload(showNames: boolean) {
     sync();
     const stats = getStats();
     if (!stats) throw new UploadError("VoiceTime isn't tracking right now.");
 
-    const { trackingSince, total, sessions, longestSession, days, hours, servers, channels } = stats;
+    const { trackingSince, total, sessions, longestSession, days, hours, details, servers, channels, games } = stats;
     return {
         version: 1,
         updatedAt: Date.now(),
@@ -95,10 +95,12 @@ export function getUpload(showNames: boolean) {
         longestSession,
         days,
         hours,
+        details,
         servers: showNames ? getTop(servers, 5).map(([, { name, ms }]) => ({ name, ms })) : [],
         channels: showNames
             ? getTop(channels, 3).map(([, { name, ms, serverId }]) => ({ name, ms, server: servers[serverId]?.name ?? "" }))
-            : []
+            : [],
+        games: showNames ? getTopGames(games) : []
     };
 }
 

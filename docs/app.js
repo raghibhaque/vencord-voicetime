@@ -1,11 +1,18 @@
 import {
-    formatHour, formatTime, getDailyAverage, getDays, getPeakHours, getStreaks, getWeekChange, parseStats, sum
+    CALL_STATES, formatHour, formatTime, getDailyAverage, getDays, getPeakHours, getStreaks, getWeekChange, parseStats, sum
 } from "./stats.js";
 
 const REPO_URL = "https://github.com/raghibhaque/vencord-voicetime";
 const CALENDAR_WEEKS = 17;
 const HOUR = 3_600_000;
 const REFRESH_INTERVAL = 5 * 60_000;
+const STATE_LABELS = {
+    muted: "Muted",
+    deafened: "Deafened",
+    streaming: "Streaming",
+    camera: "On camera",
+    alone: "Alone in the channel"
+};
 
 const app = document.getElementById("app");
 let stats = null;
@@ -40,6 +47,15 @@ const row = (name, ms, detail) => el("div", { className: "row" },
 const section = (title, rows) => rows.length
     ? el("section", {}, el("h2", { className: "label" }, title), rows)
     : null;
+
+function meter(label, text, share) {
+    const fill = el("div", { className: "meter-fill" });
+    fill.style.width = `${Math.min(1, share) * 100}%`;
+    return el("div", { className: "meter" },
+        el("div", { className: "meter-text" }, el("span", {}, label), el("span", { className: "time" }, text)),
+        el("div", { className: "meter-track" }, fill)
+    );
+}
 
 /** A chart where the right of the title shows whatever is hovered or tapped */
 function chart(title, build) {
@@ -183,12 +199,30 @@ function activity() {
         el("div", { className: "tiles" },
             tile("Current streak", formatDays(current)),
             tile("Longest streak", formatDays(longest))
-        ),
-        hoursChart()
+        )
     ];
 }
 
-const TABS = { Overview: overview, Activity: activity };
+function howYouSpentIt({ since, total, states }) {
+    const sinceText = formatDate(new Date(since), { day: "numeric", month: "short", year: "numeric" });
+    return section("How you spent it", [
+        ...CALL_STATES.map(state => {
+            const share = total && states[state] / total;
+            return meter(STATE_LABELS[state], `${formatTime(states[state])} · ${Math.round(share * 100)}%`, share);
+        }),
+        el("p", { className: "muted note" }, `Tracked since ${sinceText}. These can overlap.`)
+    ]);
+}
+
+function habits() {
+    return [
+        hoursChart(),
+        stats.details && howYouSpentIt(stats.details),
+        section("What you play in voice", stats.games.map(({ name, ms }) => row(name, ms)))
+    ];
+}
+
+const TABS = { Overview: overview, Activity: activity, Habits: habits };
 
 function getUpdatedText() {
     const ago = Date.now() - stats.updatedAt;

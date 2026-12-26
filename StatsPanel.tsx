@@ -13,13 +13,15 @@ import { openModal, useEffect, useState } from "@webpack/common";
 import { Activity } from "./Activity";
 import { restoreBackup, saveBackup } from "./backup";
 import { cl } from "./components";
+import { openGoalsModal } from "./GoalsModal";
+import { Habits } from "./Habits";
 import { Overview } from "./Overview";
 import { formatDate, formatTime } from "./time";
 import { getSession, getStats, resetStats, sync } from "./tracker";
 import { requestUpload } from "./webPage";
 import { openWebPageModal } from "./WebPageModal";
 
-const TABS = { Overview, Activity };
+const TABS = { Overview, Activity, Habits };
 type TabName = keyof typeof TABS;
 
 function confirmReset() {
@@ -62,6 +64,7 @@ export const StatsPanel = ErrorBoundary.wrap(({ onClose }: { onClose?(): void; }
 
     const actions = {
         "Web page": openWebPageModal,
+        "Goals": openGoalsModal,
         "Back up": saveBackup,
         "Restore": restoreBackup,
         "Reset": confirmReset
