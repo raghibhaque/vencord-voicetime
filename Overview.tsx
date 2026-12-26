@@ -7,15 +7,9 @@
 import { GuildStore, IconUtils } from "@webpack/common";
 
 import { cl, Tile } from "./components";
-import { getDailyAverage, getDays, sum } from "./summary";
+import { getDailyAverage, getDays, getTop, sum } from "./summary";
 import { formatTime } from "./time";
-import { DIRECT_CALLS, type Place, type VoiceStats } from "./tracker";
-
-function getTop<T extends Place>(places: Record<string, T>, count: number) {
-    return Object.entries(places)
-        .sort(([, a], [, b]) => b.ms - a.ms)
-        .slice(0, count);
-}
+import { DIRECT_CALLS, type VoiceStats } from "./tracker";
 
 function ServerIcon({ id, name }: { id: string; name: string; }) {
     const icon = id === DIRECT_CALLS ? undefined : GuildStore.getGuild(id)?.icon;

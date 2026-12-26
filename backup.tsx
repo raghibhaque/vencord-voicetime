@@ -11,6 +11,7 @@ import { openModal, showToast } from "@webpack/common";
 
 import { dayKey, formatDate, formatTime } from "./time";
 import { getStats, type Place, replaceStats, sync, type VoiceStats } from "./tracker";
+import { requestUpload } from "./webPage";
 
 const PLUGIN = "VoiceTime";
 const logger = new Logger("VoiceTime");
@@ -116,6 +117,7 @@ export async function restoreBackup() {
                 variant="critical"
                 onConfirm={() => {
                     replaceStats(backup);
+                    requestUpload();
                     showToast({ text: "Voice time restored", variant: "success" });
                 }}
             />

@@ -16,6 +16,8 @@ import { cl } from "./components";
 import { Overview } from "./Overview";
 import { formatDate, formatTime } from "./time";
 import { getSession, getStats, resetStats, sync } from "./tracker";
+import { requestUpload } from "./webPage";
+import { openWebPageModal } from "./WebPageModal";
 
 const TABS = { Overview, Activity };
 type TabName = keyof typeof TABS;
@@ -28,7 +30,10 @@ function confirmReset() {
             subtitle="This clears all your tracked time and starts again from zero. You can't undo it, so save a backup first if you might want it back."
             confirmText="Reset"
             variant="critical"
-            onConfirm={resetStats}
+            onConfirm={() => {
+                resetStats();
+                requestUpload();
+            }}
         />
     ));
 }
@@ -55,7 +60,12 @@ export const StatsPanel = ErrorBoundary.wrap(({ onClose }: { onClose?(): void; }
     const TabContent = TABS[tab];
     const since = formatDate(new Date(stats.trackingSince), { day: "numeric", month: "short", year: "numeric" });
 
-    const actions = { "Back up": saveBackup, "Restore": restoreBackup, "Reset": confirmReset };
+    const actions = {
+        "Web page": openWebPageModal,
+        "Back up": saveBackup,
+        "Restore": restoreBackup,
+        "Reset": confirmReset
+    };
 
     return (
         <div className={cl("panel")}>

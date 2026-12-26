@@ -5,7 +5,7 @@
  */
 
 import { addDays, dayKey, daysBetween } from "./time";
-import type { VoiceStats } from "./tracker";
+import type { Place, VoiceStats } from "./tracker";
 
 export interface Day {
     date: Date;
@@ -27,6 +27,12 @@ export function getDays(stats: VoiceStats, firstDaysAgo: number, lastDaysAgo = 0
 }
 
 export const sum = (values: number[]) => values.reduce((total, value) => total + value, 0);
+
+export function getTop<T extends Place>(places: Record<string, T>, count: number) {
+    return Object.entries(places)
+        .sort(([, a], [, b]) => b.ms - a.ms)
+        .slice(0, count);
+}
 
 export function getDailyAverage(stats: VoiceStats) {
     return stats.total / (Math.max(0, daysBetween(new Date(stats.trackingSince), new Date())) + 1);

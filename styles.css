@@ -149,7 +149,8 @@
 }
 
 .vc-voiceTime-actions {
-    display: flex;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
     gap: 8px;
 }
 
@@ -304,4 +305,35 @@
 .vc-voiceTime-call-timer {
     color: var(--text-voice-connected);
     font-variant-numeric: tabular-nums;
+}
+
+.vc-voiceTime-web-page {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    color: var(--text-default);
+    font-size: 14px;
+    line-height: 1.4;
+}
+
+.vc-voiceTime-step {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 8px;
+}
+
+.vc-voiceTime-step > :not(span, b, button) {
+    align-self: stretch;
+}
+
+.vc-voiceTime-link {
+    overflow-wrap: anywhere;
+    color: var(--text-strong);
+    user-select: text;
+}
+
+.vc-voiceTime-link-buttons {
+    display: flex;
+    gap: 8px;
 }

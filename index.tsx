@@ -17,6 +17,7 @@ import { CallTimer } from "./CallTimer";
 import { cl } from "./components";
 import { StatsPanel } from "./StatsPanel";
 import { startTracking, stopTracking } from "./tracker";
+import { startWebPage, stopWebPage } from "./webPage";
 
 const HeaderBarIcon = findComponentByCodeLazy(".HEADER_BAR_BADGE_BOTTOM,", 'position:"bottom"');
 
@@ -101,6 +102,13 @@ export default definePlugin({
 
     renderCallTimer: () => <CallTimer />,
 
-    start: () => void startTracking(),
-    stop: stopTracking
+    async start() {
+        await startTracking();
+        await startWebPage();
+    },
+
+    stop() {
+        stopWebPage();
+        stopTracking();
+    }
 });
