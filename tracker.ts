@@ -189,12 +189,13 @@ function onDetailsChange() {
     if (game !== session.game || states.join() !== session.states.join()) sync();
 }
 
-export async function startTracking() {
+/** loadBackup is only used if there are no saved stats */
+export async function startTracking(loadBackup: () => Promise<VoiceStats | undefined>) {
     running = true;
 
     let saved: VoiceStats | undefined;
     try {
-        saved = await DataStore.get<VoiceStats>(STORE_KEY);
+        saved = await DataStore.get<VoiceStats>(STORE_KEY) ?? await loadBackup();
     } catch (e) {
         // Carrying on would overwrite the saved stats with empty ones
         logger.error("Failed to load stats, not tracking", e);

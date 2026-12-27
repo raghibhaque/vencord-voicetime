@@ -11,6 +11,7 @@ import { useForceUpdater } from "@utils/react";
 import { openModal, useEffect, useState } from "@webpack/common";
 
 import { Activity } from "./Activity";
+import { getAutoBackupText } from "./autoBackup";
 import { restoreBackup, saveBackup } from "./backup";
 import { cl } from "./components";
 import { openGoalsModal } from "./GoalsModal";
@@ -112,6 +113,7 @@ export const StatsPanel = ErrorBoundary.wrap(({ onClose }: { onClose?(): void; }
                     </Button>
                 ))}
             </div>
+            <div className={cl("muted")}>{getAutoBackupText()}</div>
         </div>
     );
 });

@@ -90,9 +90,11 @@ export function parseBackup(text: string): VoiceStats {
     };
 }
 
+export const serializeStats = () => JSON.stringify({ plugin: PLUGIN, stats: getStats() }, null, 4);
+
 export async function saveBackup() {
     sync();
-    const text = JSON.stringify({ plugin: PLUGIN, stats: getStats() }, null, 4);
+    const text = serializeStats();
     const filename = `voicetime-backup-${dayKey(new Date())}.json`;
 
     try {

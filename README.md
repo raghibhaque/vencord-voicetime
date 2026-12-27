@@ -56,7 +56,7 @@ Reload Discord with Ctrl+R, turn on **VoiceTime** in Settings > Vencord > Plugin
 - Games come from your own Discord status, so hidden games don't show up.
 - Stats save every 15 seconds. Time while your PC is asleep isn't counted.
 - It only ever tracks you, never the other people in a call. To tell when you're alone, it checks whether anyone other than bots is in the channel, but doesn't save who. If you use more than one Discord account on the same PC, they share one total.
-- Everything stays on your PC unless you turn on the web page.
+- Nothing gets sent anywhere unless you turn on the web page. Automatic backups go in your OneDrive folder if you have one, so OneDrive syncs those.
 
 ## Web page
 
@@ -72,7 +72,11 @@ Secret gists aren't private, so anyone with your link can see your stats, and Gi
 
 ## Backups
 
-Vencord's own backup doesn't include these stats, so reinstalling Discord can wipe them. **Back up** saves them to a file, and **Restore** replaces your current stats with the ones in a file.
+Vencord's own backup doesn't include these stats, so VoiceTime backs them up itself. While Discord is open, it saves a copy every hour to a `VoiceTime backups` folder in OneDrive, or in Documents if you don't have OneDrive. It keeps one for each of the last 30 days you used it.
+
+If your stats ever go missing, like after reinstalling Discord, the latest backup loads by itself when the plugin starts.
+
+You can also do it by hand: **Back up** saves your stats to a file you choose, and **Restore** replaces your current stats with the ones in a file.
 
 ## Good to know
 

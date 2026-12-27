@@ -12,12 +12,13 @@ import definePlugin, { type IconProps } from "@utils/types";
 import { findComponentByCodeLazy } from "@webpack";
 import { Dialog, Popout, useRef, useState } from "@webpack/common";
 
+import { loadLatestBackup, startAutoBackup, stopAutoBackup } from "./autoBackup";
 import callPanelStyle from "./callPanel.css?managed";
 import { CallTimer } from "./CallTimer";
 import { cl } from "./components";
 import { settings } from "./goals";
 import { StatsPanel } from "./StatsPanel";
-import { startTracking, stopTracking } from "./tracker";
+import { getStats, startTracking, stopTracking } from "./tracker";
 import { startWebPage, stopWebPage } from "./webPage";
 
 const HeaderBarIcon = findComponentByCodeLazy(".HEADER_BAR_BADGE_BOTTOM,", 'position:"bottom"');
@@ -105,12 +106,16 @@ export default definePlugin({
     renderCallTimer: () => <CallTimer />,
 
     async start() {
-        await startTracking();
+        await startTracking(loadLatestBackup);
+        // It isn't tracking if the plugin was stopped or its stats didn't load
+        if (!getStats()) return;
+        startAutoBackup();
         await startWebPage();
     },
 
     stop() {
         stopWebPage();
+        stopAutoBackup();
         stopTracking();
     }
 });
