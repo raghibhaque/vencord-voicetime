@@ -7,13 +7,13 @@
     color: var(--interactive-icon-default);
 }
 
-.vc-voiceTime-btn:hover .vc-voiceTime-icon {
+:hover > .vc-voiceTime-icon {
     color: var(--interactive-icon-hover);
 }
 
-.vc-voiceTime-counting .vc-voiceTime-icon,
-.vc-voiceTime-counting:hover .vc-voiceTime-icon {
-    color: var(--status-positive);
+:hover > .vc-voiceTime-counting,
+.vc-voiceTime-counting {
+    color: var(--status-positive, #43a25a);
 }
 
 .vc-voiceTime-popout {

@@ -26,8 +26,10 @@ import { startWebPage, stopWebPage } from "./webPage";
 const HeaderBarIcon = findComponentByCodeLazy(".HEADER_BAR_BADGE_BOTTOM,", 'position:"bottom"');
 
 function ClockIcon({ width = 20, height = 20 }: IconProps) {
+    const isInCall = useStateFromStores([SelectedChannelStore], () => !!SelectedChannelStore.getVoiceChannelId());
+
     return (
-        <svg viewBox="0 0 24 24" width={width} height={height} className={cl("icon")}>
+        <svg viewBox="0 0 24 24" width={width} height={height} className={cl("icon", { counting: isInCall })}>
             <path
                 fill="currentColor"
                 fillRule="evenodd"
@@ -42,7 +44,6 @@ function VoiceTimeButton() {
     const [show, setShow] = useState(false);
     const close = () => setShow(false);
 
-    const isInCall = useStateFromStores([SelectedChannelStore], () => !!SelectedChannelStore.getVoiceChannelId());
     // Keeps the tooltip up to date
     useTimer({ interval: 15_000 });
     const stats = getStats();
@@ -70,7 +71,7 @@ function VoiceTimeButton() {
             {(_, { isShown }) => (
                 <HeaderBarIcon
                     ref={buttonRef}
-                    className={cl("btn", { counting: isInCall && stats })}
+                    className={cl("btn")}
                     onClick={() => setShow(v => !v)}
                     tooltip={isShown ? null : tooltip}
                     icon={ClockIcon}
