@@ -9,7 +9,7 @@ import type { RenderModalProps } from "@vencord/discord-types";
 import { Modal, openModal, TextInput, useState } from "@webpack/common";
 
 import { cl } from "./components";
-import { settings } from "./goals";
+import { settings } from "./settings";
 
 /** Hours from an input, where empty means 0. Null if it isn't a sensible number */
 function parseHours(text: string, max: number) {

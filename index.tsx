@@ -8,16 +8,18 @@ import "./styles.css";
 
 import { isPluginEnabled } from "@api/PluginManager";
 import ErrorBoundary from "@components/ErrorBoundary";
+import { useTimer } from "@utils/react";
 import definePlugin, { type IconProps } from "@utils/types";
 import { findComponentByCodeLazy } from "@webpack";
-import { Dialog, Popout, useRef, useState } from "@webpack/common";
+import { Dialog, Popout, SelectedChannelStore, useRef, useState, useStateFromStores } from "@webpack/common";
 
 import { loadLatestBackup, startAutoBackup, stopAutoBackup } from "./autoBackup";
 import callPanelStyle from "./callPanel.css?managed";
 import { CallTimer } from "./CallTimer";
 import { cl } from "./components";
-import { settings } from "./goals";
+import { settings } from "./settings";
 import { StatsPanel } from "./StatsPanel";
+import { dayKey, formatTime } from "./time";
 import { getStats, startTracking, stopTracking } from "./tracker";
 import { startWebPage, stopWebPage } from "./webPage";
 
@@ -40,6 +42,14 @@ function VoiceTimeButton() {
     const [show, setShow] = useState(false);
     const close = () => setShow(false);
 
+    const isInCall = useStateFromStores([SelectedChannelStore], () => !!SelectedChannelStore.getVoiceChannelId());
+    // Keeps the tooltip up to date
+    useTimer({ interval: 15_000 });
+    const stats = getStats();
+    const tooltip = stats
+        ? `${formatTime(stats.days[dayKey(new Date())] ?? 0)} in voice today, ${formatTime(stats.total)} in total`
+        : "Voice Time";
+
     return (
         <Popout
             position="bottom"
@@ -57,9 +67,9 @@ function VoiceTimeButton() {
             {(_, { isShown }) => (
                 <HeaderBarIcon
                     ref={buttonRef}
-                    className={cl("btn")}
+                    className={cl("btn", { counting: isInCall && stats })}
                     onClick={() => setShow(v => !v)}
-                    tooltip={isShown ? null : "Voice Time"}
+                    tooltip={isShown ? null : tooltip}
                     icon={ClockIcon}
                     selected={isShown}
                 />

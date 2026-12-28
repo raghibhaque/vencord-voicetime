@@ -13,7 +13,7 @@ import { openModal, useEffect, useState } from "@webpack/common";
 import { Activity } from "./Activity";
 import { getAutoBackupText } from "./autoBackup";
 import { restoreBackup, saveBackup } from "./backup";
-import { cl } from "./components";
+import { cl, Time } from "./components";
 import { openGoalsModal } from "./GoalsModal";
 import { Habits } from "./Habits";
 import { Overview } from "./Overview";
@@ -61,6 +61,7 @@ export const StatsPanel = ErrorBoundary.wrap(({ onClose }: { onClose?(): void; }
     if (!stats) return <div className={cl("muted")}>Turn on VoiceTime and restart Discord to start tracking.</div>;
 
     const TabContent = TABS[tab];
+    const backupText = getAutoBackupText();
     const since = formatDate(new Date(stats.trackingSince), { day: "numeric", month: "short", year: "numeric" });
 
     const actions = {
@@ -75,7 +76,7 @@ export const StatsPanel = ErrorBoundary.wrap(({ onClose }: { onClose?(): void; }
         <div className={cl("panel")}>
             <div>
                 <div className={cl("label")}>Total time in voice</div>
-                <div className={cl("total")}>{formatTime(stats.total, true)}</div>
+                <div className={cl("total")}><Time ms={stats.total} long /></div>
                 <div className={cl("muted")}>
                     Since {since} · {stats.sessions} {stats.sessions === 1 ? "session" : "sessions"}
                 </div>
@@ -96,7 +97,7 @@ export const StatsPanel = ErrorBoundary.wrap(({ onClose }: { onClose?(): void; }
                 ))}
             </div>
 
-            <TabContent stats={stats} />
+            <TabContent stats={stats} onClose={onClose} />
 
             <div className={cl("actions")}>
                 {Object.entries(actions).map(([label, action]) => (
@@ -113,7 +114,7 @@ export const StatsPanel = ErrorBoundary.wrap(({ onClose }: { onClose?(): void; }
                     </Button>
                 ))}
             </div>
-            <div className={cl("muted")}>{getAutoBackupText()}</div>
+            {backupText && <div className={cl("muted")}>{backupText}</div>}
         </div>
     );
 });

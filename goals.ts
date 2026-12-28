@@ -5,30 +5,13 @@
  */
 
 import { showNotification } from "@api/Notifications";
-import { definePluginSettings } from "@api/Settings";
-import { OptionType } from "@utils/types";
 
+import { settings } from "./settings";
 import { getDays, getDaysIntoWeek, sum } from "./summary";
-import { formatTime } from "./time";
+import { formatDate, formatInDays, formatTime } from "./time";
 import type { VoiceStats } from "./tracker";
 
 const HOUR = 3_600_000;
-
-// Hidden because Vencord's number inputs can't take half hours. GoalsModal.tsx edits these instead
-export const settings = definePluginSettings({
-    dailyLimit: {
-        type: OptionType.NUMBER,
-        description: "Daily limit in hours, or 0 for none",
-        default: 0,
-        hidden: true
-    },
-    weeklyTarget: {
-        type: OptionType.NUMBER,
-        description: "Weekly target in hours, or 0 for none",
-        default: 0,
-        hidden: true
-    }
-});
 
 /** The goals that are switched on, with your progress */
 export function getGoals(stats: VoiceStats) {
@@ -60,4 +43,19 @@ export function checkGoals(stats: VoiceStats, justCounted: number) {
             showNotification({ title, body: `You've spent ${formatTime(goal, true)} in voice ${when}.` });
         }
     }
+}
+
+/** Sends a notification at 24, 50 and 100 hours, then every 100 after that */
+export function checkMilestones({ total, trackingSince }: VoiceStats, justCounted: number) {
+    if (!settings.store.milestones) return;
+
+    const lastHundred = Math.floor(total / HOUR / 100) * 100;
+    const milestone = [24, 50, lastHundred].find(hours => total >= hours * HOUR && total - justCounted < hours * HOUR);
+    if (!milestone) return;
+
+    const since = formatDate(new Date(trackingSince), { day: "numeric", month: "short", year: "numeric" });
+    showNotification({
+        title: `You've reached ${milestone} hours in voice`,
+        body: `That's ${formatInDays(milestone * HOUR)} since ${since}.`
+    });
 }

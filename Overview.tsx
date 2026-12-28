@@ -4,9 +4,9 @@
  * SPDX-License-Identifier: GPL-3.0-or-later
  */
 
-import { GuildStore, IconUtils } from "@webpack/common";
+import { ChannelStore, GuildStore, IconUtils, NavigationRouter } from "@webpack/common";
 
-import { cl, Meter, Tile } from "./components";
+import { cl, Meter, Row, ShowMore, Tile, Time } from "./components";
 import { getGoals } from "./goals";
 import { getDailyAverage, getDays, getTop, sum } from "./summary";
 import { formatTime } from "./time";
@@ -21,11 +21,22 @@ function ServerIcon({ id, name }: { id: string; name: string; }) {
         : <div className={cl("server-icon")} aria-hidden>{[...name][0]}</div>;
 }
 
-export function Overview({ stats }: { stats: VoiceStats; }) {
+export function Overview({ stats, onClose }: { stats: VoiceStats; onClose?(): void; }) {
     const week = getDays(stats, 6).map(d => d.ms);
-    const servers = getTop(stats.servers, 5);
-    const channels = getTop(stats.channels, 3);
+    const servers = getTop(stats.servers);
+    const channels = getTop(stats.channels);
     const goals = getGoals(stats);
+
+    /** Only for places that still exist, and not in Discord's settings, which would stay open on top */
+    function getJump(serverId: string, channelId?: string) {
+        const exists = channelId ? ChannelStore.getChannel(channelId) : serverId === DIRECT_CALLS || GuildStore.getGuild(serverId);
+        if (!onClose || !exists) return;
+
+        return () => {
+            NavigationRouter.transitionToGuild(serverId, channelId);
+            onClose();
+        };
+    }
 
     return (
         <>
@@ -40,7 +51,7 @@ export function Overview({ stats }: { stats: VoiceStats; }) {
                 <div>
                     <div className={cl("label")}>Goals</div>
                     {goals.map(({ label, ms, goal }) => (
-                        <Meter key={label} label={label} text={`${formatTime(ms)} of ${formatTime(goal)}`} share={ms / goal} />
+                        <Meter key={label} label={label} text={<><Time ms={ms} /> of {formatTime(goal)}</>} share={ms / goal} />
                     ))}
                 </div>
             )}
@@ -48,27 +59,28 @@ export function Overview({ stats }: { stats: VoiceStats; }) {
             {servers.length > 0 && (
                 <div>
                     <div className={cl("label")}>Top servers</div>
-                    {servers.map(([id, { name, ms }]) => (
-                        <div key={id} className={cl("row")}>
-                            <ServerIcon id={id} name={name} />
-                            <span className={cl("name")}>{name}</span>
-                            <span className={cl("time")}>{formatTime(ms)}</span>
-                        </div>
-                    ))}
+                    <ShowMore items={servers} count={5}>
+                        {([id, { name, ms }]) => (
+                            <Row key={id} icon={<ServerIcon id={id} name={name} />} name={name} ms={ms} onClick={getJump(id)} />
+                        )}
+                    </ShowMore>
                 </div>
             )}
 
             {channels.length > 0 && (
                 <div>
                     <div className={cl("label")}>Top channels</div>
-                    {channels.map(([id, { name, serverId, ms }]) => (
-                        <div key={id} className={cl("row")}>
-                            <span className={cl("name")}>
-                                {name} <span className={cl("muted")}>{stats.servers[serverId]?.name}</span>
-                            </span>
-                            <span className={cl("time")}>{formatTime(ms)}</span>
-                        </div>
-                    ))}
+                    <ShowMore items={channels} count={3}>
+                        {([id, { name, serverId, ms }]) => (
+                            <Row
+                                key={id}
+                                name={name}
+                                detail={stats.servers[serverId]?.name}
+                                ms={ms}
+                                onClick={getJump(serverId, id)}
+                            />
+                        )}
+                    </ShowMore>
                 </div>
             )}
 

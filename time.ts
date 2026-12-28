@@ -23,20 +23,31 @@ export function daysBetween(from: Date, to: Date) {
     return Math.round((addDays(to, 0).getTime() - addDays(from, 0).getTime()) / DAY);
 }
 
-/** 7h 5m, or 7 hours 5 minutes if long */
-export function formatTime(ms: number, long = false) {
-    const units: [name: string, amount: number][] = ms < MINUTE
-        ? [["second", Math.floor(ms / 1000)]]
-        : [
-            ["day", Math.floor(ms / DAY)],
-            ["hour", Math.floor(ms % DAY / HOUR)],
-            ["minute", Math.floor(ms % HOUR / MINUTE)]
-        ];
+const formatUnit = (amount: number, name: string, long: boolean) =>
+    long ? `${amount} ${name}${amount === 1 ? "" : "s"}` : `${amount}${name[0]}`;
 
-    return units
-        .filter(([name, amount]) => amount > 0 || name === "second")
-        .map(([name, amount]) => long ? `${amount} ${name}${amount === 1 ? "" : "s"}` : `${amount}${name[0]}`)
-        .join(" ");
+/** 30h 5m, or 30 hours 5 minutes if long */
+export function formatTime(ms: number, long = false) {
+    if (ms < MINUTE) return formatUnit(Math.floor(ms / 1000), "second", long);
+
+    const hours = Math.floor(ms / HOUR);
+    const minutes = Math.floor(ms % HOUR / MINUTE);
+    return [
+        hours > 0 && formatUnit(hours, "hour", long),
+        minutes > 0 && formatUnit(minutes, "minute", long)
+    ].filter(Boolean).join(" ");
+}
+
+/** 1 day 6 hours 5 minutes, or 0.25 days if it's under a day. Null if it's too short to matter */
+export function formatInDays(ms: number) {
+    const days = Math.floor(ms / DAY);
+    if (days > 0) {
+        const rest = ms % DAY;
+        return formatUnit(days, "day", true) + (rest >= MINUTE ? ` ${formatTime(rest, true)}` : "");
+    }
+
+    const hundredths = Math.floor(ms / DAY * 100);
+    return hundredths > 0 ? `${hundredths / 100} days` : null;
 }
 
 /** 4:05, or 1:04:05 from an hour up */

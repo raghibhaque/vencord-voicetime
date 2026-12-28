@@ -1,5 +1,5 @@
 import {
-    CALL_STATES, formatHour, formatTime, getDailyAverage, getDays, getPeakHours, getStreaks, getWeekChange, parseStats, sum
+    CALL_STATES, formatHour, formatInDays, formatTime, getDailyAverage, getDays, getPeakHours, getStreaks, getWeekChange, parseStats, sum
 } from "./stats.js";
 
 const REPO_URL = "https://github.com/raghibhaque/vencord-voicetime";
@@ -34,14 +34,25 @@ function el(tag, props = {}, ...children) {
 const formatDate = (date, options) => date.toLocaleDateString(undefined, options);
 const formatDays = days => `${days} ${days === 1 ? "day" : "days"}`;
 
+/** A time in hours, which shows the same time in days when hovered or tapped */
+function time(ms, long) {
+    const text = formatTime(ms, long);
+    const days = formatInDays(ms);
+    if (!days) return text;
+
+    const element = el("span", { className: "in-hours", tabIndex: 0 }, text);
+    element.dataset.days = days;
+    return element;
+}
+
 const tile = (label, value) => el("div", { className: "tile" },
     el("div", { className: "label" }, label),
-    el("div", { className: "value" }, typeof value === "number" ? formatTime(value) : value)
+    el("div", { className: "value" }, typeof value === "number" ? time(value) : value)
 );
 
 const row = (name, ms, detail) => el("div", { className: "row" },
     el("span", { className: "name" }, name, detail ? el("span", { className: "muted" }, ` ${detail}`) : null),
-    el("span", { className: "time" }, formatTime(ms))
+    el("span", { className: "time" }, time(ms))
 );
 
 const section = (title, rows) => rows.length
@@ -104,7 +115,7 @@ function weekChart() {
     }
 
     return chart("Last 7 days", describe => [
-        el("div", { className: "value" }, formatTime(sum(days.map(d => d.ms)))),
+        el("div", { className: "value" }, time(sum(days.map(d => d.ms)))),
         el("div", { className: "muted" }, comparison),
         el("div", { className: "bars week", label: days.map(describeDay).join(", ") },
             days.map(day => describe(bar(day.ms, max), describeDay(day)))
@@ -208,7 +219,7 @@ function howYouSpentIt({ since, total, states }) {
     return section("How you spent it", [
         ...CALL_STATES.map(state => {
             const share = total && states[state] / total;
-            return meter(STATE_LABELS[state], `${formatTime(states[state])} · ${Math.round(share * 100)}%`, share);
+            return meter(STATE_LABELS[state], [time(states[state]), ` · ${Math.round(share * 100)}%`], share);
         }),
         el("p", { className: "muted note" }, `Tracked since ${sinceText}. These can overlap.`)
     ]);
@@ -235,7 +246,7 @@ function render() {
     app.replaceChildren(
         el("header", {},
             el("div", { className: "label" }, "Total time in voice"),
-            el("h1", {}, formatTime(stats.total, true)),
+            el("h1", {}, time(stats.total, true)),
             el("div", { className: "muted" }, `Since ${since} · ${stats.sessions} ${stats.sessions === 1 ? "session" : "sessions"}`),
             el("div", { className: "muted", id: "updated" }, getUpdatedText())
         ),

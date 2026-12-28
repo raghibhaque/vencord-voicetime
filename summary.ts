@@ -28,16 +28,16 @@ export function getDays(stats: VoiceStats, firstDaysAgo: number, lastDaysAgo = 0
 
 export const sum = (values: number[]) => values.reduce((total, value) => total + value, 0);
 
-export function getTop<T extends Place>(places: Record<string, T>, count: number) {
+export function getTop<T extends Place>(places: Record<string, T>, count = Infinity) {
     return Object.entries(places)
         .sort(([, a], [, b]) => b.ms - a.ms)
         .slice(0, count);
 }
 
-export const getTopGames = (games: Record<string, number>) => Object.entries(games)
+export const getTopGames = (games: Record<string, number>, hiddenGames: string[]) => Object.entries(games)
+    .filter(([name]) => !hiddenGames.includes(name))
     .map(([name, ms]) => ({ name, ms }))
-    .sort((a, b) => b.ms - a.ms)
-    .slice(0, 5);
+    .sort((a, b) => b.ms - a.ms);
 
 export function getDailyAverage(stats: VoiceStats) {
     return stats.total / (Math.max(0, daysBetween(new Date(stats.trackingSince), new Date())) + 1);

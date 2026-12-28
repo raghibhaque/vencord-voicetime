@@ -9,7 +9,8 @@ import { Logger } from "@utils/Logger";
 import { ActivityType } from "@vencord/discord-types/enums";
 import { ChannelStore, GuildStore, SelectedChannelStore, SelfPresenceStore, UserStore, VoiceStateStore } from "@webpack/common";
 
-import { checkGoals } from "./goals";
+import { checkGoals, checkMilestones } from "./goals";
+import { settings } from "./settings";
 import { dayKey } from "./time";
 
 const STORE_KEY = "VoiceTime_stats";
@@ -116,11 +117,14 @@ function getCallStates(channelId: string): CallState[] {
     return CALL_STATES.filter(state => states[state]);
 }
 
+function getGame() {
+    const { hiddenGames } = settings.store;
+    return SelfPresenceStore.getActivities()
+        .find(({ type, name }) => type === ActivityType.PLAYING && !hiddenGames.includes(name))?.name;
+}
+
 /** What you're doing in a call right now */
-const getSnapshot = (channelId: string) => ({
-    states: getCallStates(channelId),
-    game: SelfPresenceStore.getActivities().find(activity => activity.type === ActivityType.PLAYING)?.name
-});
+const getSnapshot = (channelId: string) => ({ states: getCallStates(channelId), game: getGame() });
 
 function countSession(stats: VoiceStats, session: Session) {
     const now = Date.now();
@@ -142,6 +146,7 @@ function countSession(stats: VoiceStats, session: Session) {
     if (session.game) stats.games[session.game] = (stats.games[session.game] ?? 0) + elapsed;
 
     checkGoals(stats, elapsed);
+    checkMilestones(stats, elapsed);
 
     const channel = ChannelStore.getChannel(session.channelId);
     if (!channel) return;

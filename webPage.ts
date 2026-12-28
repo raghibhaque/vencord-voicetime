@@ -8,6 +8,7 @@ import * as DataStore from "@api/DataStore";
 import { Logger } from "@utils/Logger";
 import { SelectedChannelStore } from "@webpack/common";
 
+import { settings } from "./settings";
 import { getTop, getTopGames } from "./summary";
 import { getSession, getStats, sync } from "./tracker";
 
@@ -100,7 +101,7 @@ export function getUpload(showNames: boolean) {
         channels: showNames
             ? getTop(channels, 3).map(([, { name, ms, serverId }]) => ({ name, ms, server: servers[serverId]?.name ?? "" }))
             : [],
-        games: showNames ? getTopGames(games) : []
+        games: showNames ? getTopGames(games, settings.store.hiddenGames).slice(0, 5) : []
     };
 }
 

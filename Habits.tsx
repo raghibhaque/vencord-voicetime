@@ -4,11 +4,15 @@
  * SPDX-License-Identifier: GPL-3.0-or-later
  */
 
+import { useState } from "@webpack/common";
+
 import { Bar, Chart } from "./charts";
-import { cl, Meter } from "./components";
+import { cl, Meter, Row, ShowMore, Time } from "./components";
+import { settings } from "./settings";
 import { getPeakHours, getTopGames } from "./summary";
 import { formatDate, formatHour, formatTime } from "./time";
 import { CALL_STATES, type CallState, type Details, type VoiceStats } from "./tracker";
+import { requestUpload } from "./webPage";
 
 const STATE_LABELS: Record<CallState, string> = {
     muted: "Muted",
@@ -67,7 +71,7 @@ function HowYouSpentIt({ details: { since, total, states } }: { details: Details
                     <Meter
                         key={state}
                         label={STATE_LABELS[state]}
-                        text={`${formatTime(states[state])} · ${Math.round(share * 100)}%`}
+                        text={<><Time ms={states[state]} /> · {Math.round(share * 100)}%</>}
                         share={share}
                     />
                 );
@@ -79,23 +83,66 @@ function HowYouSpentIt({ details: { since, total, states } }: { details: Details
     );
 }
 
-export function Habits({ stats }: { stats: VoiceStats; }) {
-    const games = getTopGames(stats.games);
+function Games({ games }: { games: Record<string, number>; }) {
+    const [showHidden, setShowHidden] = useState(false);
+    const { hiddenGames } = settings.use(["hiddenGames"]);
+    const topGames = getTopGames(games, hiddenGames);
 
+    function setHiddenGames(names: string[]) {
+        settings.store.hiddenGames = names;
+        requestUpload();
+    }
+
+    return (
+        <div>
+            <div className={cl("label")}>What you play in voice</div>
+            <ShowMore items={topGames} count={5}>
+                {({ name, ms }) => (
+                    <Row
+                        key={name}
+                        name={name}
+                        ms={ms}
+                        action={
+                            <button
+                                className={cl("text-button", "hide")}
+                                aria-label={`Hide ${name}`}
+                                onClick={() => setHiddenGames([...hiddenGames, name])}
+                            >
+                                Hide
+                            </button>
+                        }
+                    />
+                )}
+            </ShowMore>
+            {topGames.length === 0 && <div className={cl("muted", "note")}>Play a game during a call and it'll show up here.</div>}
+
+            {hiddenGames.length > 0 && (
+                <button className={cl("text-button")} onClick={() => setShowHidden(!showHidden)}>
+                    {showHidden ? "Done" : `${hiddenGames.length} hidden`}
+                </button>
+            )}
+            {showHidden && hiddenGames.map(name => (
+                <div key={name} className={cl("row", "muted")}>
+                    <span className={cl("name")}>{name}</span>
+                    <button
+                        className={cl("text-button")}
+                        aria-label={`Count ${name} again`}
+                        onClick={() => setHiddenGames(hiddenGames.filter(hidden => hidden !== name))}
+                    >
+                        Count again
+                    </button>
+                </div>
+            ))}
+        </div>
+    );
+}
+
+export function Habits({ stats }: { stats: VoiceStats; }) {
     return (
         <>
             <HoursChart hours={stats.hours} />
             <HowYouSpentIt details={stats.details} />
-            <div>
-                <div className={cl("label")}>What you play in voice</div>
-                {games.map(({ name, ms }) => (
-                    <div key={name} className={cl("row")}>
-                        <span className={cl("name")}>{name}</span>
-                        <span className={cl("time")}>{formatTime(ms)}</span>
-                    </div>
-                ))}
-                {games.length === 0 && <div className={cl("muted", "note")}>Play a game during a call and it'll show up here.</div>}
-            </div>
+            <Games games={stats.games} />
         </>
     );
 }

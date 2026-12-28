@@ -5,7 +5,7 @@
  */
 
 import { Bar, Chart } from "./charts";
-import { cl, Tile } from "./components";
+import { cl, Tile, Time } from "./components";
 import { type Day, getDays, getDaysIntoWeek, getStreaks, getWeekChange, sum } from "./summary";
 import { formatDate, formatTime } from "./time";
 import type { VoiceStats } from "./tracker";
@@ -34,7 +34,7 @@ function WeekChart({ stats }: { stats: VoiceStats; }) {
         <Chart title="Last 7 days">
             {setHovered => (
                 <>
-                    <div className={cl("value")}>{formatTime(sum(days.map(d => d.ms)))}</div>
+                    <div className={cl("value")}><Time ms={sum(days.map(d => d.ms))} /></div>
                     <div className={cl("muted")}>{comparison}</div>
                     <div className={cl("bars", "week")} role="img" aria-label={days.map(describeDay).join(", ")}>
                         {days.map(day => (

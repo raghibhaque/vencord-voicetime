@@ -1,6 +1,6 @@
 # VoiceTime
 
-A [Vencord](https://vencord.dev) plugin that tracks how much time you spend in Discord voice chat. Click the clock in the title bar to see your stats.
+A [Vencord](https://vencord.dev) plugin that tracks how much time you spend in Discord voice chat. Hover over the clock in the title bar for a quick look, or click it to see all your stats.
 
 <p>
   <img src="images/overview.png" width="270" valign="top" alt="Overview tab with total time in voice, goals, top servers and top channels">
@@ -17,7 +17,7 @@ A [Vencord](https://vencord.dev) plugin that tracks how much time you spend in D
 - Total time in voice since you turned it on, and a live timer for the call you're in
 - Today, last 7 days, daily average and longest session
 - Your daily limit and weekly target, if you've set them
-- Your top 5 servers and top 3 channels
+- Your top servers and channels. Click one to jump to it
 
 **Activity**
 
@@ -29,7 +29,11 @@ A [Vencord](https://vencord.dev) plugin that tracks how much time you spend in D
 
 - The time of day you're usually in voice
 - How much of it you spent muted, deafened, streaming, on camera or alone in the channel
-- The games you play during calls
+- The games you play during calls. If something there isn't a game, hover over it and press **Hide** to stop counting it
+
+Times are in hours. Hover over one to see it in days.
+
+The clock turns green while you're in a call. You'll get a notification at 24, 50 and 100 hours, then every 100 hours after that. You can turn those off in the plugin's settings.
 
 Press **Goals** to set a daily limit or a weekly target in hours. You'll get a notification when you reach them.
 
@@ -53,7 +57,7 @@ Reload Discord with Ctrl+R, turn on **VoiceTime** in Settings > Vencord > Plugin
 - Only calls you join from this Discord client count, so calls on your phone don't.
 - Time spent muted, deafened or in an AFK channel counts.
 - DMs and group calls are grouped together as "Direct calls".
-- Games come from your own Discord status, so hidden games don't show up.
+- Games come from your own Discord status, so games you've hidden from it don't show up.
 - Stats save every 15 seconds. Time while your PC is asleep isn't counted.
 - It only ever tracks you, never the other people in a call. To tell when you're alone, it checks whether anyone other than bots is in the channel, but doesn't save who. If you use more than one Discord account on the same PC, they share one total.
 - Nothing gets sent anywhere unless you turn on the web page. Automatic backups go in your OneDrive folder if you have one, so OneDrive syncs those.
