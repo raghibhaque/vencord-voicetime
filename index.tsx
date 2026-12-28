@@ -46,8 +46,11 @@ function VoiceTimeButton() {
     // Keeps the tooltip up to date
     useTimer({ interval: 15_000 });
     const stats = getStats();
+    // The non-breaking spaces make it wrap after the comma, not in the middle of a time
     const tooltip = stats
-        ? `${formatTime(stats.days[dayKey(new Date())] ?? 0)} in voice today, ${formatTime(stats.total)} in total`
+        ? [`${formatTime(stats.days[dayKey(new Date())] ?? 0)} in voice today`, `${formatTime(stats.total)} in total`]
+            .map(part => part.replaceAll(" ", "\u00a0"))
+            .join(", ")
         : "Voice Time";
 
     return (
