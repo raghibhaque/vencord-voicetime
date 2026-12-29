@@ -6,9 +6,10 @@
 
 import { ConfirmModal } from "@components/ConfirmModal";
 import { Logger } from "@utils/Logger";
-import { chooseFile, saveFile } from "@utils/web";
+import { chooseFile } from "@utils/web";
 import { openModal, showToast } from "@webpack/common";
 
+import { saveAs } from "./saveAs";
 import { dayKey, formatDate, formatTime } from "./time";
 import {
     type Call, CALL_STATES, type CallState, type Details, emptyDetails, getStats, type Place, replaceStats, sync, type VoiceStats
@@ -117,21 +118,10 @@ export function parseBackup(text: string): VoiceStats {
 
 export const serializeStats = () => JSON.stringify({ plugin: PLUGIN, stats: getStats() }, null, 4);
 
-export async function saveBackup() {
+export function saveBackup() {
     sync();
-    const text = serializeStats();
-    const filename = `voicetime-backup-${dayKey(new Date())}.json`;
-
-    try {
-        if (IS_DISCORD_DESKTOP) {
-            await DiscordNative.fileManager.saveWithDialog(new TextEncoder().encode(text), filename);
-        } else {
-            saveFile(new File([text], filename, { type: "application/json" }));
-        }
-    } catch (e) {
-        logger.error("Failed to save backup", e);
-        showToast({ text: "Couldn't save your voice time backup", variant: "critical" });
-    }
+    const file = new File([serializeStats()], `voicetime-backup-${dayKey(new Date())}.json`, { type: "application/json" });
+    return saveAs(file, "Couldn't save your voice time backup");
 }
 
 async function openBackup() {

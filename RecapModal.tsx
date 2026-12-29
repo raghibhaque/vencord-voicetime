@@ -8,13 +8,13 @@ import { showNotification } from "@api/Notifications";
 import { Button } from "@components/Button";
 import ErrorBoundary from "@components/ErrorBoundary";
 import { Logger } from "@utils/Logger";
-import { saveFile } from "@utils/web";
 import type { RenderModalProps } from "@vencord/discord-types";
 import { Modal, openModal, showToast, useEffect, useState } from "@webpack/common";
 
 import { cl } from "./components";
 import { addMonths, getMonths, getRecap, type Recap } from "./recap";
 import { createRecapImage } from "./recapImage";
+import { saveAs } from "./saveAs";
 import { settings } from "./settings";
 import { formatDate, formatTime, monthKey } from "./time";
 import { getStats } from "./tracker";
@@ -42,15 +42,7 @@ async function copyImage(image: Blob) {
     }
 }
 
-async function saveImage(image: Blob, name: string) {
-    try {
-        if (IS_DISCORD_DESKTOP) await DiscordNative.fileManager.saveWithDialog(new Uint8Array(await image.arrayBuffer()), name);
-        else saveFile(new File([image], name, { type: image.type }));
-    } catch (e) {
-        logger.error("Failed to save recap", e);
-        showToast({ text: "Couldn't save your recap", variant: "critical" });
-    }
-}
+const saveImage = (image: Blob, name: string) => saveAs(new File([image], name, { type: image.type }), "Couldn't save your recap");
 
 const RecapModal = ErrorBoundary.wrap(({ initialMonth, ...props }: RenderModalProps & { initialMonth?: Date; }) => {
     // The numbers stay as they were when you opened it
