@@ -51,7 +51,7 @@ export function getWeekChange(stats: VoiceStats) {
 }
 
 /** Weeks start on Monday, like in the calendar */
-export const getDaysIntoWeek = () => (new Date().getDay() + 6) % 7;
+export const getDaysIntoWeek = (date = new Date()) => (date.getDay() + 6) % 7;
 
 export function getStreaks({ days }: VoiceStats) {
     const active = Object.keys(days).filter(day => days[day] > 0).sort();

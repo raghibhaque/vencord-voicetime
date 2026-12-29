@@ -13,6 +13,16 @@ export const settings = definePluginSettings({
         description: "Notify you at 24, 50 and 100 hours in voice, then every 100 hours after that",
         default: true
     },
+    recapNotification: {
+        type: OptionType.BOOLEAN,
+        description: "Notify you at the start of each month when the last month's recap is ready",
+        default: true
+    },
+    /** The last month you were told about, e.g. 2026-12 */
+    lastRecap: {
+        type: OptionType.CUSTOM,
+        default: ""
+    },
     // These two are hidden because Vencord's number inputs can't take half hours. GoalsModal.tsx edits them instead
     dailyLimit: {
         type: OptionType.NUMBER,

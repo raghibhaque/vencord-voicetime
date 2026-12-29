@@ -1,10 +1,10 @@
-# VoiceTime
+<h1><img src="images/logo.svg" width="340" alt="VoiceTime"></h1>
 
 A [Vencord](https://vencord.dev) plugin that tracks how much time you spend in Discord voice chat. Hover over the clock in the title bar for a quick look, or click it to see all your stats.
 
 <p>
   <img src="images/overview.png" width="270" valign="top" alt="Overview tab with total time in voice, goals, top servers and top channels">
-  <img src="images/activity.png" width="270" valign="top" alt="Activity tab with a 7-day chart, a 17-week calendar and streaks">
+  <img src="images/activity.png" width="270" valign="top" alt="Activity tab with a 7-day chart, a 17-week calendar with one day's calls open, and streaks">
   <img src="images/habits.png" width="270" valign="top" alt="Habits tab with time of day, how you spent your time and what you play">
 </p>
 
@@ -22,7 +22,7 @@ A [Vencord](https://vencord.dev) plugin that tracks how much time you spend in D
 **Activity**
 
 - A bar for each of the last 7 days, compared with the week before
-- A calendar of the last 17 weeks, like GitHub's contribution graph
+- A calendar of the last 17 weeks, like GitHub's contribution graph. Click a day to see its calls: where, when, how long and what you played
 - Your current and longest streak of days in voice
 
 **Habits**
@@ -30,6 +30,12 @@ A [Vencord](https://vencord.dev) plugin that tracks how much time you spend in D
 - The time of day you're usually in voice
 - How much of it you spent muted, deafened, streaming, on camera or alone in the channel
 - The games you play during calls. If something there isn't a game, hover over it and press **Hide** to stop counting it
+
+**Recap**
+
+<img src="images/recap.png" width="270" alt="A recap of December with total hours, a circle for each day, the most called person, top server, top game and busiest day">
+
+A picture of your month, with every day as a circle that's bigger the longer you were in voice. Copy it straight into a chat or save it. You'll get a notification when a month ends, which you can turn off in the plugin's settings.
 
 Times are in hours. Hover over one to see it in days.
 
@@ -58,8 +64,9 @@ Reload Discord with Ctrl+R, turn on **VoiceTime** in Settings > Vencord > Plugin
 - Time spent muted, deafened or in an AFK channel counts.
 - Calls in DMs show the person's name, and group calls show the group's. On the web page they're all grouped together as "Direct calls".
 - Games come from your own Discord status, so games you've hidden from it don't show up.
+- Each call is saved with its channel, times and games, so you can look back at a day. This stays on your PC and in your backups, and never goes on the web page.
 - Stats save every 15 seconds. Time while your PC is asleep isn't counted.
-- It only ever tracks you, never the other people in a call. To tell when you're alone, it checks whether anyone other than bots is in the channel, but doesn't save who. The only names it saves are of people you call in DMs and group chats. If you use more than one Discord account on the same PC, they share one total.
+- It only ever tracks you, never the other people in a call. To tell when you're alone, it checks whether anyone other than bots is in the channel, but doesn't save who. The only names it saves are of people you call in DMs and group chats, and those can show up in your recap. If you use more than one Discord account on the same PC, they share one total.
 - Nothing gets sent anywhere unless you turn on the web page. Automatic backups go in your OneDrive folder if you have one, so OneDrive syncs those.
 
 ## Web page

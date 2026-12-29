@@ -205,17 +205,13 @@
 
 .vc-voiceTime-actions {
     display: grid;
-    grid-template-columns: repeat(6, 1fr);
+    grid-template-columns: repeat(3, 1fr);
     gap: 8px;
 }
 
-/* Two buttons on the first row, three on the second */
-.vc-voiceTime-actions > * {
-    grid-column: span 2;
-}
-
-.vc-voiceTime-actions > :nth-child(-n + 2) {
-    grid-column: span 3;
+.vc-voiceTime-actions > button {
+    padding-inline: 4px;
+    white-space: nowrap;
 }
 
 .vc-voiceTime-chart-header {
@@ -332,8 +328,25 @@
     background: var(--background-mod-normal);
 }
 
+button.vc-voiceTime-day {
+    padding: 0;
+    border: none;
+    cursor: pointer;
+}
+
 .vc-voiceTime-calendar .vc-voiceTime-day:hover {
     outline: 1px solid var(--text-strong);
+}
+
+.vc-voiceTime-calendar .vc-voiceTime-selected-day {
+    outline: 2px solid var(--text-strong);
+}
+
+.vc-voiceTime-day-calls {
+    margin-top: 12px;
+    padding: 10px 12px 12px;
+    border-radius: var(--radius-sm, 8px);
+    background: var(--background-mod-subtle);
 }
 
 .vc-voiceTime-untracked {
@@ -404,6 +417,25 @@
 
 .vc-voiceTime-note {
     margin-top: 8px;
+}
+
+.vc-voiceTime-recap-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+}
+
+.vc-voiceTime-recap {
+    display: grid;
+    place-items: center;
+    aspect-ratio: 4 / 5;
+    overflow: hidden;
+    border-radius: var(--radius-md, 12px);
+    background: var(--background-mod-subtle);
+}
+
+.vc-voiceTime-recap img {
+    width: 100%;
 }
 
 .vc-voiceTime-meter {

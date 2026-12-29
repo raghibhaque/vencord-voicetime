@@ -14,6 +14,9 @@ export function dayKey(date: Date) {
     return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}`;
 }
 
+/** Local month, e.g. 2026-12 */
+export const monthKey = (date: Date) => dayKey(date).slice(0, 7);
+
 export function addDays(date: Date, days: number) {
     return new Date(date.getFullYear(), date.getMonth(), date.getDate() + days);
 }
@@ -63,5 +66,8 @@ export function formatClock(ms: number) {
 
 /** 12am, 1am ... 11pm */
 export const formatHour = (hour: number) => `${hour % 12 || 12}${hour < 12 ? "am" : "pm"}`;
+
+/** 9:40 pm or 21:40, whichever your computer uses */
+export const formatClockTime = (ms: number) => new Date(ms).toLocaleTimeString(undefined, { hour: "numeric", minute: "2-digit" });
 
 export const formatDate = (date: Date, options: Intl.DateTimeFormatOptions) => date.toLocaleDateString(undefined, options);

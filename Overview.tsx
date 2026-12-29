@@ -4,10 +4,11 @@
  * SPDX-License-Identifier: GPL-3.0-or-later
  */
 
-import { ChannelStore, GuildStore, IconUtils, NavigationRouter, UserStore } from "@webpack/common";
+import { ChannelStore, GuildStore, NavigationRouter } from "@webpack/common";
 
 import { cl, Meter, Row, ShowMore, Tile, Time } from "./components";
 import { getGoals } from "./goals";
+import { PlaceIcon } from "./PlaceIcon";
 import { getDailyAverage, getDays, getTop, sum } from "./summary";
 import { formatTime } from "./time";
 import { DIRECT_CALLS, type VoiceStats } from "./tracker";
@@ -22,24 +23,6 @@ function getPlaces({ servers, directCalls }: VoiceStats) {
     if (earlier > 0) places[DIRECT_CALLS] = { name: "Earlier direct calls", ms: earlier };
 
     return getTop(places);
-}
-
-function getIconUrl(id: string) {
-    const guild = GuildStore.getGuild(id);
-    if (guild) return guild.icon && IconUtils.getGuildIconURL({ id, icon: guild.icon, size: 32 });
-
-    const channel = ChannelStore.getChannel(id);
-    if (channel?.isGroupDM()) return IconUtils.getChannelIconURL({ id, icon: channel.icon, size: 32 });
-
-    const user = channel && UserStore.getUser(channel.recipients[0]);
-    return user && IconUtils.getUserAvatarURL(user, false, 32);
-}
-
-function PlaceIcon({ id, name }: { id: string; name: string; }) {
-    const url = getIconUrl(id);
-    return url
-        ? <img className={cl("server-icon")} src={url} alt="" />
-        : <div className={cl("server-icon")} aria-hidden>{[...name][0]}</div>;
 }
 
 export function Overview({ stats, onClose }: { stats: VoiceStats; onClose?(): void; }) {

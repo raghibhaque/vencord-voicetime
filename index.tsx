@@ -17,6 +17,7 @@ import { loadLatestBackup, startAutoBackup, stopAutoBackup } from "./autoBackup"
 import callPanelStyle from "./callPanel.css?managed";
 import { CallTimer } from "./CallTimer";
 import { cl } from "./components";
+import { startRecaps, stopRecaps } from "./RecapModal";
 import { settings } from "./settings";
 import { StatsPanel } from "./StatsPanel";
 import { dayKey, formatTime } from "./time";
@@ -124,11 +125,13 @@ export default definePlugin({
         // It isn't tracking if the plugin was stopped or its stats didn't load
         if (!getStats()) return;
         startAutoBackup();
+        startRecaps();
         await startWebPage();
     },
 
     stop() {
         stopWebPage();
+        stopRecaps();
         stopAutoBackup();
         stopTracking();
     }

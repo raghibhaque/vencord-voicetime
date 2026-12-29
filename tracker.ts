@@ -21,6 +21,9 @@ const SAVE_INTERVAL = 15_000;
 // If this long passes between two updates, the PC was asleep, so the gap isn't counted
 const MAX_GAP = 5 * 60_000;
 
+// Leaving a channel for less than this, like when Discord reloads, doesn't start a new call
+const RECONNECT_GAP = 60_000;
+
 export const DIRECT_CALLS = "@me";
 
 export interface Place {
@@ -39,6 +42,17 @@ export interface Details {
     states: Record<CallState, number>;
 }
 
+/** One stay in a channel. They're split at midnight, so each one belongs to a single day */
+export interface Call {
+    channelId: string;
+    start: number;
+    end: number;
+    /** Less than end - start if you left for a moment */
+    ms: number;
+    /** Keyed by game name */
+    games: Record<string, number>;
+}
+
 export interface VoiceStats {
     trackingSince: number;
     total: number;
@@ -55,6 +69,9 @@ export interface VoiceStats {
     directCalls: Record<string, Place>;
     /** Keyed by local date, e.g. 2026-12-24 */
     days: Record<string, number>;
+    /** Keyed by local date. Added after the first version, so callsSince is when it starts */
+    calls: Record<string, Call[]>;
+    callsSince: number;
     /** Indexed by local hour, 0 to 23 */
     hours: number[];
     /** Keyed by the name of the game you were playing during a call */
@@ -97,6 +114,8 @@ function emptyStats(): VoiceStats {
         channels: {},
         directCalls: {},
         days: {},
+        calls: {},
+        callsSince: Date.now(),
         hours: Array(24).fill(0),
         games: {},
         details: emptyDetails()
@@ -146,6 +165,22 @@ function getCallName({ name, recipients }: Channel) {
         .join(", ");
 }
 
+function logCall(stats: VoiceStats, { channelId, game }: Session, now: number, elapsed: number) {
+    const calls = stats.calls[dayKey(new Date(now))] ??= [];
+    const from = now - elapsed;
+
+    let call = calls.at(-1);
+    if (call?.channelId !== channelId || from - call.end > RECONNECT_GAP) {
+        const midnight = new Date(now).setHours(0, 0, 0, 0);
+        call = { channelId, start: Math.max(from, midnight), end: now, ms: 0, games: {} };
+        calls.push(call);
+    }
+
+    call.end = now;
+    call.ms += elapsed;
+    if (game) call.games[game] = (call.games[game] ?? 0) + elapsed;
+}
+
 function countSession(stats: VoiceStats, session: Session) {
     const now = Date.now();
     const elapsed = now - session.countedUntil;
@@ -170,6 +205,7 @@ function countSession(stats: VoiceStats, session: Session) {
 
     const channel = ChannelStore.getChannel(session.channelId);
     if (!channel) return;
+    logCall(stats, session, now, elapsed);
 
     const serverId = channel.guild_id || DIRECT_CALLS;
     const server = stats.servers[serverId] ??= { name: "", ms: 0 };

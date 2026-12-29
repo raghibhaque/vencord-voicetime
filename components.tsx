@@ -52,12 +52,14 @@ interface RowProps {
     icon?: ReactNode;
     /** Shown after the name */
     detail?: string;
+    /** Shown under the name */
+    note?: string;
     /** Shown before the time when the row is hovered */
     action?: ReactNode;
     onClick?(): void;
 }
 
-export function Row({ name, ms, icon, detail, action, onClick }: RowProps) {
+export function Row({ name, ms, icon, detail, note, action, onClick }: RowProps) {
     const Tag = onClick ? "button" : "div";
     return (
         <Tag className={cl("row", { clickable: onClick })} onClick={onClick}>
@@ -65,6 +67,7 @@ export function Row({ name, ms, icon, detail, action, onClick }: RowProps) {
             <span className={cl("name")}>
                 {name}
                 {detail && <span className={cl("muted")}> {detail}</span>}
+                {note && <div className={cl("muted")}>{note}</div>}
             </span>
             {action}
             <span className={cl("time")}><Time ms={ms} /></span>

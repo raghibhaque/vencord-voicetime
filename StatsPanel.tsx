@@ -17,6 +17,7 @@ import { cl, Time } from "./components";
 import { openGoalsModal } from "./GoalsModal";
 import { Habits } from "./Habits";
 import { Overview } from "./Overview";
+import { openRecapModal } from "./RecapModal";
 import { formatDate, formatTime } from "./time";
 import { getSession, getStats, resetStats, sync } from "./tracker";
 import { requestUpload } from "./webPage";
@@ -65,6 +66,7 @@ export const StatsPanel = ErrorBoundary.wrap(({ onClose }: { onClose?(): void; }
     const since = formatDate(new Date(stats.trackingSince), { day: "numeric", month: "short", year: "numeric" });
 
     const actions = {
+        "Recap": openRecapModal,
         "Web page": openWebPageModal,
         "Goals": openGoalsModal,
         "Back up": saveBackup,

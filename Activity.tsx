@@ -4,10 +4,13 @@
  * SPDX-License-Identifier: GPL-3.0-or-later
  */
 
+import { useState } from "@webpack/common";
+
 import { Bar, Chart } from "./charts";
 import { cl, Tile, Time } from "./components";
+import { DayCalls } from "./DayCalls";
 import { type Day, getDays, getDaysIntoWeek, getStreaks, getWeekChange, sum } from "./summary";
-import { formatDate, formatTime } from "./time";
+import { dayKey, formatDate, formatTime } from "./time";
 import type { VoiceStats } from "./tracker";
 
 const CALENDAR_WEEKS = 17;
@@ -68,13 +71,16 @@ function Calendar({ stats }: { stats: VoiceStats; }) {
     const weeks = Array.from({ length: CALENDAR_WEEKS }, (_, i) => days.slice(i * 7, i * 7 + 7));
     const activeDays = days.filter(d => d.ms > 0).length;
 
+    const [selected, setSelected] = useState<string | null>(null);
+    const selectedDay = days.find(({ date }) => dayKey(date) === selected);
+
     return (
         <Chart title={`Last ${CALENDAR_WEEKS} weeks`}>
             {setHovered => (
                 <>
                     <div
                         className={cl("calendar")}
-                        role="img"
+                        role="group"
                         aria-label={`In voice on ${activeDays} of the last ${days.length} days`}
                     >
                         <div className={cl("weekdays")}>
@@ -90,13 +96,27 @@ function Calendar({ stats }: { stats: VoiceStats; }) {
                                     <span className={cl("month")}>
                                         {firstOfMonth && formatDate(firstOfMonth.date, { month: "short" })}
                                     </span>
-                                    {week.map(day => (
-                                        <div
-                                            key={day.date.getTime()}
-                                            className={cl("day", `level-${getLevel(day.ms)}`, { untracked: !day.tracked && day.ms === 0 })}
-                                            onMouseEnter={() => setHovered(describeDay(day))}
-                                        />
-                                    ))}
+                                    {week.map(day => {
+                                        const key = dayKey(day.date);
+                                        const props = {
+                                            className: cl("day", `level-${getLevel(day.ms)}`, {
+                                                untracked: !day.tracked && day.ms === 0,
+                                                "selected-day": key === selected
+                                            }),
+                                            onMouseEnter: () => setHovered(describeDay(day))
+                                        };
+                                        return day.ms > 0
+                                            ? (
+                                                <button
+                                                    key={key}
+                                                    {...props}
+                                                    aria-label={describeDay(day)}
+                                                    aria-expanded={key === selected}
+                                                    onClick={() => setSelected(key === selected ? null : key)}
+                                                />
+                                            )
+                                            : <div key={key} {...props} />;
+                                    })}
                                 </div>
                             );
                         })}
@@ -106,6 +126,7 @@ function Calendar({ stats }: { stats: VoiceStats; }) {
                         {[0, 1, 2, 3, 4].map(level => <div key={level} className={cl("day", `level-${level}`)} />)}
                         More
                     </div>
+                    {selectedDay && <DayCalls key={selected} stats={stats} day={selectedDay} />}
                 </>
             )}
         </Chart>

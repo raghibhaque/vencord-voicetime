@@ -11,7 +11,7 @@ import { openModal, showToast } from "@webpack/common";
 
 import { dayKey, formatDate, formatTime } from "./time";
 import {
-    CALL_STATES, type CallState, type Details, emptyDetails, getStats, type Place, replaceStats, sync, type VoiceStats
+    type Call, CALL_STATES, type CallState, type Details, emptyDetails, getStats, type Place, replaceStats, sync, type VoiceStats
 } from "./tracker";
 import { requestUpload } from "./webPage";
 
@@ -46,6 +46,29 @@ function parsePlace(value: unknown): Place {
     return { name: parseString(name), ms: parseNumber(ms) };
 }
 
+function parseDays<T>(value: unknown, parseDay: (value: unknown) => T) {
+    return parseRecord(value, (entry, day) => {
+        check(/^\d{4}-\d{2}-\d{2}$/.test(day));
+        return parseDay(entry);
+    });
+}
+
+function parseCall(value: unknown): Call {
+    const { channelId, start, end, ms, games } = parseObject(value);
+    return {
+        channelId: parseString(channelId),
+        start: parseNumber(start),
+        end: parseNumber(end),
+        ms: parseNumber(ms),
+        games: parseRecord(games, parseNumber)
+    };
+}
+
+function parseCalls(value: unknown) {
+    check(Array.isArray(value));
+    return value.map(parseCall);
+}
+
 function parseDetails(value: unknown): Details {
     const { since, total, states } = parseObject(value);
     const parsedStates = parseObject(states);
@@ -66,7 +89,9 @@ export function parseBackup(text: string): VoiceStats {
 
     const { plugin, stats } = parseObject(backup);
     check(plugin === PLUGIN);
-    const { trackingSince, total, sessions, longestSession, servers, channels, directCalls, days, hours, games, details } = parseObject(stats);
+    const {
+        trackingSince, total, sessions, longestSession, servers, channels, directCalls, days, calls, callsSince, hours, games, details
+    } = parseObject(stats);
     check(Array.isArray(hours) && hours.length === 24);
 
     return {
@@ -79,13 +104,12 @@ export function parseBackup(text: string): VoiceStats {
             ...parsePlace(channel),
             serverId: parseString(parseObject(channel).serverId)
         })),
-        days: parseRecord(days, (ms, day) => {
-            check(/^\d{4}-\d{2}-\d{2}$/.test(day));
-            return parseNumber(ms);
-        }),
+        days: parseDays(days, parseNumber),
         hours: hours.map(parseNumber),
         // Older backups don't have these
         directCalls: directCalls === undefined ? {} : parseRecord(directCalls, parsePlace),
+        calls: calls === undefined ? {} : parseDays(calls, parseCalls),
+        callsSince: callsSince === undefined ? Date.now() : parseNumber(callsSince),
         games: games === undefined ? {} : parseRecord(games, parseNumber),
         details: details === undefined ? emptyDetails() : parseDetails(details)
     };
