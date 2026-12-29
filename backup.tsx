@@ -66,7 +66,7 @@ export function parseBackup(text: string): VoiceStats {
 
     const { plugin, stats } = parseObject(backup);
     check(plugin === PLUGIN);
-    const { trackingSince, total, sessions, longestSession, servers, channels, days, hours, games, details } = parseObject(stats);
+    const { trackingSince, total, sessions, longestSession, servers, channels, directCalls, days, hours, games, details } = parseObject(stats);
     check(Array.isArray(hours) && hours.length === 24);
 
     return {
@@ -85,6 +85,7 @@ export function parseBackup(text: string): VoiceStats {
         }),
         hours: hours.map(parseNumber),
         // Older backups don't have these
+        directCalls: directCalls === undefined ? {} : parseRecord(directCalls, parsePlace),
         games: games === undefined ? {} : parseRecord(games, parseNumber),
         details: details === undefined ? emptyDetails() : parseDetails(details)
     };

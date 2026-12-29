@@ -6,8 +6,11 @@
 
 import * as DataStore from "@api/DataStore";
 import { Logger } from "@utils/Logger";
+import type { Channel } from "@vencord/discord-types";
 import { ActivityType } from "@vencord/discord-types/enums";
-import { ChannelStore, GuildStore, SelectedChannelStore, SelfPresenceStore, UserStore, VoiceStateStore } from "@webpack/common";
+import {
+    ChannelStore, GuildStore, RelationshipStore, SelectedChannelStore, SelfPresenceStore, UserStore, VoiceStateStore
+} from "@webpack/common";
 
 import { checkGoals, checkMilestones } from "./goals";
 import { settings } from "./settings";
@@ -45,6 +48,11 @@ export interface VoiceStats {
     servers: Record<string, Place>;
     /** Server voice channels only, keyed by channel id */
     channels: Record<string, Place & { serverId: string; }>;
+    /**
+     * The DMs and group chats that make up DIRECT_CALLS, keyed by channel id.
+     * Added after the first version, so these can add up to less than its time
+     */
+    directCalls: Record<string, Place>;
     /** Keyed by local date, e.g. 2026-12-24 */
     days: Record<string, number>;
     /** Indexed by local hour, 0 to 23 */
@@ -87,6 +95,7 @@ function emptyStats(): VoiceStats {
         longestSession: 0,
         servers: {},
         channels: {},
+        directCalls: {},
         days: {},
         hours: Array(24).fill(0),
         games: {},
@@ -126,6 +135,17 @@ function getGame() {
 /** What you're doing in a call right now */
 const getSnapshot = (channelId: string) => ({ states: getCallStates(channelId), game: getGame() });
 
+/** The person you're calling, or the group chat's name */
+function getCallName({ name, recipients }: Channel) {
+    return name || recipients
+        .map(id => {
+            const user = UserStore.getUser(id);
+            return RelationshipStore.getNickname(id) || user?.globalName || user?.username;
+        })
+        .filter(Boolean)
+        .join(", ");
+}
+
 function countSession(stats: VoiceStats, session: Session) {
     const now = Date.now();
     const elapsed = now - session.countedUntil;
@@ -158,7 +178,12 @@ function countSession(stats: VoiceStats, session: Session) {
         ? "Direct calls"
         : GuildStore.getGuild(serverId)?.name ?? (server.name || "Unknown server");
 
-    if (serverId === DIRECT_CALLS) return;
+    if (serverId === DIRECT_CALLS) {
+        const call = stats.directCalls[channel.id] ??= { name: "", ms: 0 };
+        call.ms += elapsed;
+        call.name = getCallName(channel) || call.name || "Unknown user";
+        return;
+    }
 
     const voiceChannel = stats.channels[channel.id] ??= { name: "", ms: 0, serverId };
     voiceChannel.ms += elapsed;

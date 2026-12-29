@@ -17,7 +17,7 @@ A [Vencord](https://vencord.dev) plugin that tracks how much time you spend in D
 - Total time in voice since you turned it on, and a live timer for the call you're in
 - Today, last 7 days, daily average and longest session
 - Your daily limit and weekly target, if you've set them
-- Your top servers and channels. Click one to jump to it
+- Your top servers and channels, and who you call in DMs and group chats. Click one to jump to it
 
 **Activity**
 
@@ -56,10 +56,10 @@ Reload Discord with Ctrl+R, turn on **VoiceTime** in Settings > Vencord > Plugin
 
 - Only calls you join from this Discord client count, so calls on your phone don't.
 - Time spent muted, deafened or in an AFK channel counts.
-- DMs and group calls are grouped together as "Direct calls".
+- Calls in DMs show the person's name, and group calls show the group's. On the web page they're all grouped together as "Direct calls".
 - Games come from your own Discord status, so games you've hidden from it don't show up.
 - Stats save every 15 seconds. Time while your PC is asleep isn't counted.
-- It only ever tracks you, never the other people in a call. To tell when you're alone, it checks whether anyone other than bots is in the channel, but doesn't save who. If you use more than one Discord account on the same PC, they share one total.
+- It only ever tracks you, never the other people in a call. To tell when you're alone, it checks whether anyone other than bots is in the channel, but doesn't save who. The only names it saves are of people you call in DMs and group chats. If you use more than one Discord account on the same PC, they share one total.
 - Nothing gets sent anywhere unless you turn on the web page. Automatic backups go in your OneDrive folder if you have one, so OneDrive syncs those.
 
 ## Web page
