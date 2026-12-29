@@ -44,8 +44,9 @@ export function DayCalls({ stats, day }: { stats: VoiceStats; day: Day; }) {
             </ShowMore>
             {missing >= 60_000 && (
                 <div className={cl("muted", "note")}>
-                    {calls.length > 0 && `${formatTime(missing)} isn't listed. `}
-                    Calls have been saved since {since}.
+                    Calls weren't saved until {since}, so {calls.length > 0
+                        ? `${formatTime(missing)} isn't listed.`
+                        : "there's no list for this day."}
                 </div>
             )}
         </div>
